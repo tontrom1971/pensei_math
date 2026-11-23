@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --tmj-green: #29A74A;
+    --tmj-lightgreen: #BFD730;
+    --tmj-orange: #F79420;
+    --tmj-red: #C3282D;
+    --tmj-blue: #1C75BC;
+    --tmj-lightblue: #27AAE1;
+    --tmj-darkgray: #505050;
+    --tmj-mediumgray: #B4B4B4;
+    --tmj-lightgray: #F8FAFC;
+  }
+
+  body {
+    font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F1F5F9;
+    color: #1E293B;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shake 0.35s ease-in-out;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop {
+  animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Math Digits styling */
+.math-font {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
+}
