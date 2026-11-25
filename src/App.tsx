@@ -8,6 +8,7 @@ import { PretestView } from './views/PretestView';
 import { PlacementReportView } from './views/PlacementReportView';
 import { StudentDataLogView } from './views/StudentDataLogView';
 import { WordProblemPracticeView } from './views/WordProblemPracticeView';
+import { ChulabhornExamView } from './views/ChulabhornExamView';
 import { useMathGameStore } from './core/state/useMathGameStore';
 import { DifficultyLevel } from './core/contracts/IMathModule';
 import { PretestPlacementResult, ComprehensivePretestEngine } from './core/pretest/ComprehensivePretestEngine';
@@ -15,6 +16,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { initializeWordProblemArchetypes } from './core/db/isolatedDb';
 
 type AppView =
+  | 'chulabhorn-exam'
   | 'home'
   | 'worksheets'
   | 'practice'
@@ -26,7 +28,7 @@ type AppView =
   | 'word-problems';
 
 export const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<AppView>('home');
+  const [currentView, setCurrentView] = useState<AppView>('chulabhorn-exam');
   const [selectedModuleId, setSelectedModuleId] = useState<string>('multiplication');
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel>(1);
   const [currentWeeklyPackId, setCurrentWeeklyPackId] = useState<string | undefined>(undefined);
@@ -48,13 +50,15 @@ export const App: React.FC = () => {
 
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash.includes('word-problems')) setCurrentView('word-problems');
+      if (hash.includes('chulabhorn')) setCurrentView('chulabhorn-exam');
+      else if (hash.includes('word-problems')) setCurrentView('word-problems');
       else if (hash.includes('worksheets')) setCurrentView('worksheets');
       else if (hash.includes('pretest')) setCurrentView('pretest');
       else if (hash.includes('placement')) setCurrentView('placement-report');
       else if (hash.includes('datalog')) setCurrentView('datalog');
       else if (hash.includes('progress')) setCurrentView('progress');
-      else if (hash === '' || hash === '#' || hash === '#/' || hash === '#/home') setCurrentView('home');
+      else if (hash === '#/home') setCurrentView('home');
+      else if (hash === '' || hash === '#' || hash === '#/') setCurrentView('chulabhorn-exam');
     };
     handleHash();
     window.addEventListener('hashchange', handleHash);
@@ -113,7 +117,13 @@ export const App: React.FC = () => {
       <div className={`min-h-screen font-sans text-slate-900 ${
         uiMode === 'monster' ? 'bg-indigo-950/5' : 'bg-slate-50'
       }`}>
-        {currentView === 'home' && (
+        {currentView === 'chulabhorn-exam' && (
+        <ChulabhornExamView
+          onBackToNormalHub={() => setCurrentView('home')}
+        />
+      )}
+
+      {currentView === 'home' && (
           <HomeView
             pretestResult={pretestResult}
             onSelectModule={handleSelectModule}
