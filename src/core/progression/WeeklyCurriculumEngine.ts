@@ -63,6 +63,7 @@ export class WeeklyCurriculumEngine {
       subtraction: 'wp_add_sub',
       multiplication: 'wp_mul_div',
       division: 'wp_mul_div',
+      measurement: 'measurement',
       fractions: 'wp_fractions',
       decimals: 'wp_decimals'
     };

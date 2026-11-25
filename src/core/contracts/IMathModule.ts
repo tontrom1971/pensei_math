@@ -192,7 +192,7 @@ export interface IMathModule<TData = any, TStepState = any> {
   nameEn?: string; // e.g. 'Vertical Multiplication'
   shortName: string;
   shortNameEn?: string;
-  category: 'arithmetic' | 'fractions' | 'decimals';
+  category: 'arithmetic' | 'fractions' | 'decimals' | 'applied';
   icon: string;
   description: string;
   descriptionEn?: string;

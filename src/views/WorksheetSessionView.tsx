@@ -1293,6 +1293,20 @@ export const WorksheetSessionView: React.FC<WorksheetSessionViewProps> = ({
                   <span className="text-2xl font-bold text-amber-600 font-sans">?</span>
                 </div>
               )
+            ) : currentProblem.moduleId === 'measurement' ? (
+              /* Measurement & Practical Units: Render Ruler and Vector Object with Unified Answer Box */
+              <div className="w-full flex flex-col items-center my-1 select-none animate-fade-in">
+                <div className="w-full">
+                  {mod.renderBoard({
+                    problem: currentProblem,
+                    currentState,
+                    activeCellId,
+                    isShaking,
+                    onCellClick: (cellId: string) => setActiveCellId(cellId),
+                    inputValue
+                  } as any)}
+                </div>
+              </div>
             ) : isPlaceValueProblem ? (
               <div className="my-2">
                 <StructuredPlaceValueInput
@@ -1440,7 +1454,7 @@ export const WorksheetSessionView: React.FC<WorksheetSessionViewProps> = ({
                 isShaking={isShaking}
                 lang={lang}
               />
-            ) : !isPlaceValueProblem && !isMultiDigitMultiplier && currentProblem.moduleId !== 'division' ? (
+            ) : !isPlaceValueProblem && !isMultiDigitMultiplier && currentProblem.moduleId !== 'division' && currentProblem.moduleId !== 'measurement' ? (
               /* Single Numeric Input Box fallback */
               <div
                 className={`w-48 h-16 rounded-2xl border-3 flex items-center justify-center text-3xl font-extrabold transition-all shadow-inner my-2 font-mono ${

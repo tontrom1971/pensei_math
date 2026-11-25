@@ -3,6 +3,7 @@ import { AdditionModule } from '../../modules/addition';
 import { SubtractionModule } from '../../modules/subtraction';
 import { MultiplicationModule } from '../../modules/multiplication';
 import { DivisionModule } from '../../modules/division';
+import { MeasurementModule } from '../../modules/measurement';
 import { FractionModule } from '../../modules/fractions';
 import { DecimalModule } from '../../modules/decimals';
 import {
@@ -16,9 +17,7 @@ class MathModuleRegistry {
   private modules: Map<string, IMathModule> = new Map();
 
   constructor() {
-    // Register all standard math modules in authentic pedagogical sequence:
-    // Core arithmetic operations paired immediately with their corresponding Word Problem units
-
+    // Register all standard math modules in authentic pedagogical sequence (IPST / สสวท. Standard):
     // 1. Addition & Subtraction Core
     this.register(new AdditionModule());
     this.register(new SubtractionModule());
@@ -29,11 +28,14 @@ class MathModuleRegistry {
     this.register(new DivisionModule());
     this.register(new WordProblemMulDivModule());
 
-    // 3. Fractions Core
+    // 3. Measurement & Practical Units (สสวท. ป.3 เล่ม 2 บทที่ 9 / MJ 3C series)
+    this.register(new MeasurementModule());
+
+    // 4. Fractions Core
     this.register(new FractionModule());
     this.register(new WordProblemFractionsModule());
 
-    // 4. Decimals Core
+    // 5. Decimals Core
     this.register(new DecimalModule());
     this.register(new WordProblemDecimalsModule());
   }

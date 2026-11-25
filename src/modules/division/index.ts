@@ -158,11 +158,33 @@ export class DivisionModule implements IMathModule<DivisionData, LongDivisionSta
         autoAdvances: true
       };
     } else {
+      // Diagnostic Feedback (MJ 3B Long Division Error Detection):
+      let diagnosticMessage = 'ยังไม่ถูกต้อง ลองคำนวณดูใหม่อีกครั้ง';
+      const enteredNum = parseInt(input.key, 10);
+      const expectedNum = parseInt(currentStep.expectedValue, 10);
+
+      if (currentStep.stepType === 'quotient' && !isNaN(enteredNum) && !isNaN(expectedNum)) {
+        const sliceVal = currentStep.sliceValue ?? 0;
+        const trialProd = problem.data.divisor * enteredNum;
+
+        if (trialProd > sliceVal) {
+          diagnosticMessage = `💡 ผลหารสูงเกินไป: ${problem.data.divisor} × ${enteredNum} = ${trialProd} ซึ่งเกินกว่า ${sliceVal} (ลองลดตัวเลขลง)`;
+        } else if (sliceVal - trialProd >= problem.data.divisor) {
+          diagnosticMessage = `💡 ผลหารต่ำเกินไป: ${sliceVal} ลบด้วย (${problem.data.divisor} × ${enteredNum} = ${trialProd}) เหลือเศษ ${sliceVal - trialProd} ซึ่งยังมากกว่าตัวหาร ${problem.data.divisor} (ลองเพิ่มตัวเลขขึ้น)`;
+        } else {
+          diagnosticMessage = `💡 ตรวจสอบการประมาณผลหาร: ลองนำ ${sliceVal} ÷ ${problem.data.divisor} ดูใหม่อีกครั้ง`;
+        }
+      } else if (currentStep.stepType === 'difference') {
+        diagnosticMessage = `💡 ข้อผิดพลาดในการลบเศษ: โปรดตรวจสอบการลบเลขในขั้นนี้อย่างละเอียด (${currentStep.instructionTh})`;
+      } else if (currentStep.stepType === 'product') {
+        diagnosticMessage = `💡 ข้อผิดพลาดในการคูณกลับ: โปรดตรวจสอบสูตรคูณ (${currentStep.instructionTh})`;
+      }
+
       return {
         isValid: false,
         isComplete: false,
         nextState: currentState,
-        errorMessage: 'ยังไม่ถูกต้อง ลองคำนวณดูใหม่อีกครั้ง'
+        errorMessage: diagnosticMessage
       };
     }
   }

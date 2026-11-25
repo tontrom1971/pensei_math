@@ -103,13 +103,13 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ onBack }) => {
       setFeedback(null);
       setCurrentDiagnosis(null); // Clear error on correct answer
 
-      const currentStep = currentState.steps[currentState.activeStepIndex];
+      const currentStep = currentState.steps?.[currentState.activeStepIndex];
       const telemetry = keystrokeRecorder.endStep();
       cognitiveTelemetry.recordStepEvent({
         moduleId: activeModuleId,
         problemId: currentProblem.id,
-        stepKey: `step_${currentState.activeStepIndex}`,
-        expectedValue: currentStep?.expectedValue || '',
+        stepKey: `step_${currentState.activeStepIndex ?? 0}`,
+        expectedValue: currentStep?.expectedValue || currentProblem.finalAnswer?.toString() || '',
         enteredValue: digit,
         isCorrect: true,
         telemetry,
@@ -127,12 +127,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ onBack }) => {
       setHasMadeError(true);
 
       // Perform Perfect Cognitive Error Diagnosis
-      const currentStep = currentState.steps[currentState.activeStepIndex];
+      const currentStep = currentState.steps?.[currentState.activeStepIndex];
       const telemetry = keystrokeRecorder.endStep();
 
       const diagnosis = PerfectDiagnosticEngine.diagnose({
         moduleId: activeModuleId,
-        expectedValue: currentStep?.expectedValue || '',
+        expectedValue: currentStep?.expectedValue || currentProblem.finalAnswer?.toString() || '',
         actualInput: digit,
         stepContext: currentStep,
         telemetry
@@ -141,8 +141,8 @@ export const PracticeView: React.FC<PracticeViewProps> = ({ onBack }) => {
       cognitiveTelemetry.recordStepEvent({
         moduleId: activeModuleId,
         problemId: currentProblem.id,
-        stepKey: `step_${currentState.activeStepIndex}`,
-        expectedValue: currentStep?.expectedValue || '',
+        stepKey: `step_${currentState.activeStepIndex ?? 0}`,
+        expectedValue: currentStep?.expectedValue || currentProblem.finalAnswer?.toString() || '',
         enteredValue: digit,
         isCorrect: false,
         telemetry,

@@ -145,11 +145,24 @@ export class MultiplicationModule implements IMathModule<MultiplicationData, Mul
         autoAdvances: true
       };
     } else {
+      // Diagnostic Feedback (MJ 3B Multi-digit Multiplication Alignment & Carries):
+      let diagnosticMessage = 'ยังไม่ถูกต้อง ลองใหม่อีกครั้งนะ';
+
+      if (currentStep.cellId === 'p2_col0' && currentStep.expectedValue === '0') {
+        diagnosticMessage = '💡 อย่าลืมเติม 0: เมื่อเริ่มคูณด้วยตัวคูณหลักสิบ จะต้องเติม 0 ในหลักหน่วยของแถวที่สองเสมอนะครับ';
+      } else if (currentStep.cellId.startsWith('carry')) {
+        diagnosticMessage = `💡 ตรวจสอบตัวทด: ตัวทดเกิดจากหลักสิบของผลคูณขั้นก่อนหน้า (${currentStep.instructionTh})`;
+      } else if (currentStep.cellId.startsWith('sum_')) {
+        diagnosticMessage = `💡 ตรวจสอบการบวกผลคูณย่อย: บวกตัวเลขในหลักนี้จากแถวที่ 1 และ 2 (${currentStep.instructionTh})`;
+      } else {
+        diagnosticMessage = `💡 ตรวจสอบผลคูณ: ${currentStep.instructionTh}`;
+      }
+
       return {
         isValid: false,
         isComplete: false,
         nextState: currentState,
-        errorMessage: 'ยังไม่ถูกต้อง ลองใหม่อีกครั้งนะ'
+        errorMessage: diagnosticMessage
       };
     }
   }
