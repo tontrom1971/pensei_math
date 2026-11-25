@@ -32,4 +32,15 @@ describe('Chulabhorn Interactive Step-by-Step Scaffolding', () => {
     expect(q17.steps[2].expectedAnswer).toBe(504);
     expect(q17.steps[3].expectedAnswer).toBe(2016);
   });
+
+  it('all 20 questions should have clearly defined variableDefinitions stating what each variable represents', () => {
+    CHULABHORN_NOV25_PROBLEMS.forEach((prob) => {
+      expect(prob.variableDefinitions).toBeDefined();
+      expect(prob.variableDefinitions!.length).toBeGreaterThanOrEqual(2);
+      prob.variableDefinitions!.forEach(v => {
+        expect(v.symbol.length).toBeGreaterThan(0);
+        expect(v.meaning.length).toBeGreaterThan(2);
+      });
+    });
+  });
 });

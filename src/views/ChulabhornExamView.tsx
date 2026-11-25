@@ -365,6 +365,7 @@ export const ChulabhornExamView: React.FC<ChulabhornExamViewProps> = ({
             <InteractiveStepScaffolding
               questionNumber={currentProblem.number}
               steps={currentProblem.steps}
+              variableDefinitions={currentProblem.variableDefinitions}
             />
           )}
         </main>

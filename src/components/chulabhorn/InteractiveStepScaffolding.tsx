@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { IGuidedStep } from '../../data/chulabhorn/chulabhornNov25Problems';
+import { IGuidedStep, IVariableDefinition } from '../../data/chulabhorn/chulabhornNov25Problems';
 import { soundEffects } from '../../core/audio/SoundEffects';
 
 interface InteractiveStepScaffoldingProps {
   questionNumber: number;
   steps: IGuidedStep[];
+  variableDefinitions?: IVariableDefinition[];
   onAllStepsCompleted?: () => void;
 }
 
 export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProps> = ({
   questionNumber,
   steps,
+  variableDefinitions = [],
   onAllStepsCompleted
 }) => {
   // Current active step index (0-based)
@@ -105,6 +107,31 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
           </span>
         </div>
       </div>
+
+      {/* Variable Definitions Callout (บอกว่าตัวแปรอะไรแทนอะไร) */}
+      {variableDefinitions && variableDefinitions.length > 0 && (
+        <div className="bg-slate-950/90 border border-amber-500/30 rounded-xl p-3.5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
+            <span>🏷️</span>
+            <span>นิยามตัวแปรและความหมายในข้อนี้ (Variable Definitions):</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            {variableDefinitions.map((v, vIdx) => (
+              <div
+                key={vIdx}
+                className="bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-baseline gap-2"
+              >
+                <span className="font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-500/30 shrink-0">
+                  {v.symbol}
+                </span>
+                <span className="text-slate-300 leading-tight">
+                  = {v.meaning}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Steps List */}
       <div className="space-y-4">
