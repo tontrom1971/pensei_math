@@ -24,7 +24,7 @@ describe('Chulabhorn Advance Math Exam Dataset (25 Nov 2569)', () => {
     expect(q1.correctChoiceIndex).toBe(2); // Choice 3 is index 2
     expect(q1.choices[2]).toBe('330');
     // Ensure arithmetic progression formula is taught in steps
-    const stepWithFormula = q1.steps.find(s => s.detail?.includes('ท้าย − แรก') || s.detail?.includes('ท้าย - แรก'));
+    const stepWithFormula = q1.steps.find(s => s.detail?.includes('แรก + ท้าย') || s.detail?.includes('ท้าย - แรก'));
     expect(stepWithFormula).toBeDefined();
   });
 

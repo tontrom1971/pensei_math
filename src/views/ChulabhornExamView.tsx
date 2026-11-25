@@ -4,6 +4,7 @@ import {
   IChulabhornProblem
 } from '../data/chulabhorn/chulabhornNov25Problems';
 import { ChulabhornGeometryViewer } from '../components/chulabhorn/ChulabhornGeometryViewer';
+import { InteractiveStepScaffolding } from '../components/chulabhorn/InteractiveStepScaffolding';
 
 interface ChulabhornExamViewProps {
   onBackToNormalHub?: () => void;
@@ -359,75 +360,12 @@ export const ChulabhornExamView: React.FC<ChulabhornExamViewProps> = ({
             </div>
           </div>
 
-          {/* Guided Step-by-Step Scaffolding Section (โหมดพาทำทีละขั้น) */}
+          {/* Guided Step-by-Step Scaffolding Section (โหมดพาทำทีละขั้นแบบ Interactive) */}
           {(mode === 'guided' || hasAnsweredCurrent) && (
-            <div className="bg-slate-900 border border-indigo-500/20 rounded-2xl p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">🧭</span>
-                  <h3 className="text-base font-bold text-white">
-                    ระบบพาทำทีละขั้น (Step-by-Step Guided Solution)
-                  </h3>
-                </div>
-                <span className="text-xs text-indigo-400 font-mono">
-                  {currentProblem.steps.length} ขั้นตอนในการพิชิตโจทย์
-                </span>
-              </div>
-
-              {/* Step Accordion */}
-              <div className="space-y-3">
-                {currentProblem.steps.map((st, sIdx) => {
-                  const isOpen = openStepIndex === sIdx;
-                  return (
-                    <div
-                      key={sIdx}
-                      className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/70"
-                    >
-                      <button
-                        onClick={() => setOpenStepIndex(isOpen ? null : sIdx)}
-                        className="w-full p-3.5 text-left flex items-center justify-between hover:bg-slate-800/40 transition"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center justify-center">
-                            {st.step}
-                          </span>
-                          <span className="text-sm font-semibold text-slate-200">
-                            {st.title}
-                          </span>
-                        </div>
-                        <span className="text-xs text-slate-500 font-mono">
-                          {isOpen ? '▲ ซ่อน' : '▼ ดูเฉลยขั้นตอนนี้'}
-                        </span>
-                      </button>
-
-                      {isOpen && (
-                        <div className="p-4 pt-2 border-t border-slate-800 bg-slate-900/60 text-xs md:text-sm text-slate-300 space-y-3 leading-relaxed">
-                          {st.formula && (
-                            <div className="p-3 bg-indigo-950/50 rounded-lg border border-indigo-500/30 text-indigo-200 font-mono text-xs">
-                              <span className="text-amber-400 font-bold mr-2">สูตรหลัก:</span>
-                              {st.formula}
-                            </div>
-                          )}
-                          <div className="whitespace-pre-line text-slate-300 font-normal">
-                            {st.detail}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Final Answer Explanation Note */}
-              <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 text-xs space-y-1">
-                <span className="font-bold text-emerald-400">
-                  คำตอบที่ถูกต้อง: ตัวเลือก {currentProblem.correctChoiceIndex + 1}
-                </span>
-                <p className="text-slate-400 leading-relaxed">
-                  {currentProblem.choices[currentProblem.correctChoiceIndex]} — {currentProblem.explanationTh}
-                </p>
-              </div>
-            </div>
+            <InteractiveStepScaffolding
+              questionNumber={currentProblem.number}
+              steps={currentProblem.steps}
+            />
           )}
         </main>
       </div>
