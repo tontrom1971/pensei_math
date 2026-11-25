@@ -5,6 +5,7 @@ import {
 } from '../data/chulabhorn/chulabhornNov25Problems';
 import { ChulabhornGeometryViewer } from '../components/chulabhorn/ChulabhornGeometryViewer';
 import { InteractiveStepScaffolding } from '../components/chulabhorn/InteractiveStepScaffolding';
+import { MathFormattedText } from '../components/chulabhorn/MathFraction';
 
 interface ChulabhornExamViewProps {
   onBackToNormalHub?: () => void;
@@ -252,10 +253,14 @@ export const ChulabhornExamView: React.FC<ChulabhornExamViewProps> = ({
             </div>
 
             {/* Question Text */}
-            <div className="text-base md:text-lg text-slate-100 font-normal leading-relaxed mb-6 whitespace-pre-line">
-              {showMirrorProblem && currentProblem.mirrorProblem
-                ? currentProblem.mirrorProblem.questionTh
-                : currentProblem.questionTh}
+            <div className="text-base md:text-lg text-slate-100 font-normal leading-relaxed mb-6">
+              <MathFormattedText
+                text={
+                  showMirrorProblem && currentProblem.mirrorProblem
+                    ? currentProblem.mirrorProblem.questionTh
+                    : currentProblem.questionTh
+                }
+              />
             </div>
 
             {/* Geometry / Didactic Visualization (if applicable) */}
@@ -296,7 +301,7 @@ export const ChulabhornExamView: React.FC<ChulabhornExamViewProps> = ({
                       {cIdx + 1}
                     </span>
                     <span className="text-sm font-medium leading-relaxed pt-0.5">
-                      {choice}
+                      <MathFormattedText text={choice} />
                     </span>
                   </button>
                 );

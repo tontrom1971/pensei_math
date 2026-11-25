@@ -1,4 +1,5 @@
 import React from 'react';
+import { ContinuedFractionVisualizer } from './MathFraction';
 
 interface ChulabhornGeometryViewerProps {
   questionNumber: number;
@@ -34,6 +35,21 @@ export const ChulabhornGeometryViewer: React.FC<ChulabhornGeometryViewerProps> =
           </div>
           <div className="mt-3 text-xs bg-slate-800/80 px-3 py-2 rounded border border-slate-700 w-full text-center">
             <span className="text-amber-400 font-semibold">สรุปภาพรวม 1-50:</span> หลักหน่วยวน 5 รอบ (45 × 5 = 225) + หลักสิบ (10+20+30+40 = 100) + เลข 50 (5+0 = 5) = <span className="text-emerald-400 font-bold">330</span>
+          </div>
+        </div>
+      );
+    }
+
+    case 4: {
+      // Continued Fraction Visualization
+      return (
+        <div className="bg-slate-900 border border-indigo-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+          <div className="text-sm font-semibold text-indigo-400 mb-1">
+            🔢 แผนภาพเศษส่วนต่อเนื่อง (Continued Fraction)
+          </div>
+          <ContinuedFractionVisualizer a="a" b="b" c="c" />
+          <div className="text-xs text-slate-400 text-center">
+            แก้ทีละชั้น: กลับเศษเป็นส่วน <span className="text-sky-300 font-bold">a = 1</span>, <span className="text-emerald-300 font-bold">b = 2</span>, <span className="text-purple-300 font-bold">c = 3</span>
           </div>
         </div>
       );

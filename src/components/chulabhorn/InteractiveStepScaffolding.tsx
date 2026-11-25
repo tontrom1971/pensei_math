@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IGuidedStep, IVariableDefinition } from '../../data/chulabhorn/chulabhornNov25Problems';
 import { soundEffects } from '../../core/audio/SoundEffects';
+import { MathFormattedText } from './MathFraction';
 
 interface InteractiveStepScaffoldingProps {
   questionNumber: number;
@@ -201,13 +202,13 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                   {st.formula && (
                     <div className="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-lg font-mono text-xs text-indigo-300">
                       <span className="text-amber-400 font-bold mr-2">สูตรคำนวณ:</span>
-                      {st.formula}
+                      <MathFormattedText text={st.formula} />
                     </div>
                   )}
 
                   {/* Scaffolding detail explanation */}
-                  <div className="whitespace-pre-line text-slate-300 leading-relaxed font-normal">
-                    {st.detail}
+                  <div className="text-slate-300 leading-relaxed font-normal">
+                    <MathFormattedText text={st.detail} />
                   </div>
 
                   {/* Interactive Question / Input Section */}
@@ -215,7 +216,7 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                     <div className="pt-2 border-t border-slate-800/80">
                       <div className="text-xs font-semibold text-slate-200 mb-2 flex items-center gap-1.5">
                         <span className="text-amber-400 font-bold">👉 กรอกคำตอบขั้นนี้:</span>
-                        <span>{st.inputLabel}</span>
+                        <MathFormattedText text={st.inputLabel} />
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
