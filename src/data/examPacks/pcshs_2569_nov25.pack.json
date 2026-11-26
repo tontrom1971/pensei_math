@@ -1767,34 +1767,34 @@
           "stepOrder": 1,
           "stepType": "equation_derivation",
           "title": "คำนวณพื้นที่จัตุรัสตรงกลาง 1 ช่องย่อย",
-          "detail": "จัตุรัสยาวด้านละ 14 ซม.\nดังนั้น พื้นที่ = 14 × 14",
+          "detail": "จัตุรัสยาวด้านละ 14 หน่วย\nดังนั้น พื้นที่ = 14 × 14",
           "inputConfig": {
             "label": "พื้นที่จัตุรัส 14 × 14:",
             "expectedAnswer": 196,
             "tolerance": 0.01,
-            "unit": "ตร.ซม.",
+            "unit": "ตารางหน่วย",
             "acceptedFormats": [
               "integer",
               "decimal"
             ],
-            "hintOnWrong": "14 × 14 = 196 ตารางเซนติเมตร"
+            "hintOnWrong": "14 × 14 = 196 ตารางหน่วย"
           }
         },
         {
           "stepOrder": 2,
           "stepType": "equation_derivation",
-          "title": "คำนวณพื้นที่ครึ่งวงกลม 4 รูป (เท่ากับวงกลมเต็ม 2 วง รัศมี 7 ซม.)",
+          "title": "คำนวณพื้นที่ครึ่งวงกลม 4 รูป (เท่ากับวงกลมเต็ม 2 วง รัศมี 7 หน่วย)",
           "detail": "พื้นที่วงกลม 2 วง = 2 × (22/7) × 7 × 7\nพื้นที่วงกลม 2 วง = 2 × 22 × 7",
           "inputConfig": {
             "label": "พื้นที่วงกลม 2 วง (2 × 154):",
             "expectedAnswer": 308,
             "tolerance": 0.01,
-            "unit": "ตร.ซม.",
+            "unit": "ตารางหน่วย",
             "acceptedFormats": [
               "integer",
               "decimal"
             ],
-            "hintOnWrong": "2 × 22 × 7 = 308 ตารางเซนติเมตร"
+            "hintOnWrong": "2 × 22 × 7 = 308 ตารางหน่วย"
           }
         },
         {
@@ -1806,12 +1806,12 @@
             "label": "พื้นที่ 1 ช่องย่อย (196 + 308):",
             "expectedAnswer": 504,
             "tolerance": 0.01,
-            "unit": "ตร.ซม.",
+            "unit": "ตารางหน่วย",
             "acceptedFormats": [
               "integer",
               "decimal"
             ],
-            "hintOnWrong": "196 + 308 = 504 ตารางเซนติเมตร"
+            "hintOnWrong": "196 + 308 = 504 ตารางหน่วย"
           }
         },
         {
@@ -1823,12 +1823,12 @@
             "label": "พื้นที่แรเงาทั้งหมด (4 × 504):",
             "expectedAnswer": 2016,
             "tolerance": 0.01,
-            "unit": "ตร.ซม.",
+            "unit": "ตารางหน่วย",
             "acceptedFormats": [
               "integer",
               "decimal"
             ],
-            "hintOnWrong": "4 × 504 = 2,016 ตารางเซนติเมตร"
+            "hintOnWrong": "4 × 504 = 2,016 ตารางหน่วย"
           }
         }
       ],

@@ -420,9 +420,9 @@ const LegacyGeometrySwitch: React.FC<{
             <text x="120" y="235" fill="#38bdf8" fontSize="10" textAnchor="middle">สี่เหลี่ยมจัตุรัส 4 ช่องเท่ากัน</text>
           </svg>
           <div className="text-xs text-slate-300 mt-2 text-center max-w-sm">
-            <span className="text-emerald-400 font-semibold">1 ช่องย่อย:</span> จัตุรัส (14×14 = 196) + ครึ่งวงกลม 4 รูป (= วงกลมเต็ม 2 วง รัศมี 7 = 308) = <span className="text-amber-400 font-bold">504 ตร.ซม.</span>
+            <span className="text-emerald-400 font-semibold">1 ช่องย่อย:</span> จัตุรัส (14×14 = 196) + ครึ่งวงกลม 4 รูป (= วงกลมเต็ม 2 วง รัศมี 7 = 308) = <span className="text-amber-400 font-bold">504 ตารางหน่วย</span>
             <br />
-            <span className="text-emerald-300 font-bold">รวม 4 ช่อง = 4 × 504 = 2,016 ตร.ซม.</span>
+            <span className="text-emerald-300 font-bold">รวม 4 ช่อง = 4 × 504 = 2,016 ตารางหน่วย</span>
           </div>
         </div>
       );
