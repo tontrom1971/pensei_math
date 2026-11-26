@@ -1,5 +1,5 @@
 import React from 'react';
-import { ContinuedFractionVisualizer } from './MathFraction';
+import { ContinuedFractionRenderer, MathExpression } from '../../core/math';
 
 interface ChulabhornGeometryViewerProps {
   questionNumber: number;
@@ -19,18 +19,18 @@ export const ChulabhornGeometryViewer: React.FC<ChulabhornGeometryViewerProps> =
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg text-xs">
             <div className="bg-indigo-950/60 p-3 rounded-lg border border-indigo-500/40 text-center">
-              <div className="text-indigo-300 font-bold mb-1">สูตรหาจำนวนตัว</div>
-              <div className="text-base text-amber-300 font-mono font-bold">
-                (ท้าย - แรก) / ห่าง + 1
+              <div className="text-indigo-300 font-bold mb-2">สูตรหาจำนวนตัว</div>
+              <div className="my-1">
+                <MathExpression math="n = \frac{\text{ท้าย} - \text{แรก}}{\text{ห่าง}} + 1" displayMode={true} />
               </div>
-              <div className="text-slate-400 mt-1">เลข 1 ถึง 9: (9 - 1)/1 + 1 = 9 ตัว</div>
+              <div className="text-slate-400 mt-2">เลข 1 ถึง 9: <MathExpression math="n = \frac{9 - 1}{1} + 1 = 9" /> ตัว</div>
             </div>
             <div className="bg-indigo-950/60 p-3 rounded-lg border border-indigo-500/40 text-center">
-              <div className="text-indigo-300 font-bold mb-1">สูตรหาผลบวก</div>
-              <div className="text-base text-emerald-400 font-mono font-bold">
-                (แรก + ท้าย) / 2 × จำนวนตัว
+              <div className="text-indigo-300 font-bold mb-2">สูตรหาผลบวก</div>
+              <div className="my-1">
+                <MathExpression math="S_n = \left(\frac{\text{แรก} + \text{ท้าย}}{2}\right) \times n" displayMode={true} />
               </div>
-              <div className="text-slate-400 mt-1">1 ถึง 9: (1 + 9)/2 × 9 = 45</div>
+              <div className="text-slate-400 mt-2">1 ถึง 9: <MathExpression math="S_9 = \frac{1 + 9}{2} \times 9 = 45" /></div>
             </div>
           </div>
           <div className="mt-3 text-xs bg-slate-800/80 px-3 py-2 rounded border border-slate-700 w-full text-center">
@@ -41,15 +41,15 @@ export const ChulabhornGeometryViewer: React.FC<ChulabhornGeometryViewerProps> =
     }
 
     case 4: {
-      // Continued Fraction Visualization
+      // Continued Fraction Visualization (เศษส่วนพวงองุ่น)
       return (
         <div className="bg-slate-900 border border-indigo-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
           <div className="text-sm font-semibold text-indigo-400 mb-1">
-            🔢 แผนภาพเศษส่วนต่อเนื่อง (Continued Fraction)
+            🔢 แผนภาพเศษส่วนพวงองุ่น (Continued Fraction)
           </div>
-          <ContinuedFractionVisualizer a="a" b="b" c="c" />
-          <div className="text-xs text-slate-400 text-center">
-            แก้ทีละชั้น: กลับเศษเป็นส่วน <span className="text-sky-300 font-bold">a = 1</span>, <span className="text-emerald-300 font-bold">b = 2</span>, <span className="text-purple-300 font-bold">c = 3</span>
+          <ContinuedFractionRenderer numerator={16} denominator={23} />
+          <div className="text-xs text-slate-400 text-center mt-1">
+            แก้ทีละชั้น: กลับเศษเป็นส่วน <MathExpression math="a = 1" />, <MathExpression math="b = 2" />, <MathExpression math="c = 3" />
           </div>
         </div>
       );
@@ -118,24 +118,30 @@ export const ChulabhornGeometryViewer: React.FC<ChulabhornGeometryViewerProps> =
             🧊 เรขาคณิตสามมิติ: ปริซึมฐาน n เหลี่ยม
           </div>
           <div className="grid grid-cols-3 gap-2 w-full max-w-md text-center text-xs mb-3">
-            <div className="bg-purple-950/60 p-2 rounded border border-purple-500/40">
+            <div className="bg-purple-950/60 p-2.5 rounded-xl border border-purple-500/40">
               <div className="text-slate-400">จำนวนหน้า (F)</div>
-              <div className="text-lg font-bold text-amber-300 font-mono">n + 2</div>
+              <div className="text-lg font-bold text-amber-300 my-1">
+                <MathExpression math="F = n + 2" />
+              </div>
               <div className="text-[10px] text-slate-400">ฐาน 2 หน้า + ด้านข้าง n หน้า</div>
             </div>
-            <div className="bg-purple-950/60 p-2 rounded border border-purple-500/40">
+            <div className="bg-purple-950/60 p-2.5 rounded-xl border border-purple-500/40">
               <div className="text-slate-400">จำนวนเส้นขอบ (E)</div>
-              <div className="text-lg font-bold text-emerald-400 font-mono">3n</div>
+              <div className="text-lg font-bold text-emerald-400 my-1">
+                <MathExpression math="E = 3n" />
+              </div>
               <div className="text-[10px] text-slate-400">ฐานบน n + ฐานล่าง n + เสา n</div>
             </div>
-            <div className="bg-purple-950/60 p-2 rounded border border-purple-500/40">
+            <div className="bg-purple-950/60 p-2.5 rounded-xl border border-purple-500/40">
               <div className="text-slate-400">จำนวนจุดยอด (V)</div>
-              <div className="text-lg font-bold text-sky-400 font-mono">2n</div>
+              <div className="text-lg font-bold text-sky-400 my-1">
+                <MathExpression math="V = 2n" />
+              </div>
               <div className="text-[10px] text-slate-400">จุดยอดบน n + ล่าง n</div>
             </div>
           </div>
           <div className="bg-slate-800/80 px-3 py-2 rounded text-xs text-slate-200 border border-slate-700 w-full text-center">
-            ผลต่าง เส้นขอบ กับ จุดยอด = <span className="font-mono font-bold text-emerald-400">3n - 2n = n</span> (เท่ากับจำนวนเหลี่ยมฐานเสมอ)
+            ผลต่าง เส้นขอบ กับ จุดยอด = <span className="text-emerald-400 font-bold"><MathExpression math="3n - 2n = n" /></span> (เท่ากับจำนวนเหลี่ยมฐานเสมอ)
           </div>
         </div>
       );
@@ -163,7 +169,7 @@ export const ChulabhornGeometryViewer: React.FC<ChulabhornGeometryViewerProps> =
             <text x="114" y="82" fill="#38bdf8" fontSize="10" fontWeight="bold">r = 5.5</text>
           </svg>
           <div className="text-xs text-slate-300 mt-2 text-center">
-            พื้นที่ปากแจกัน = <span className="text-teal-300 font-mono">π(R² - r²) = 3.14 × (36 - 30.25) ≈ 18.06 ตร.นิ้ว</span>
+            พื้นที่ปากแจกัน = <MathExpression math="A = \pi(R^2 - r^2) = 3.14 \times (6^2 - 5.5^2) = 3.14 \times (36 - 30.25) \approx 18.06 \text{ ตร.นิ้ว}" />
           </div>
         </div>
       );

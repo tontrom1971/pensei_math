@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IGuidedStep, IVariableDefinition } from '../../data/chulabhorn/chulabhornNov25Problems';
 import { soundEffects } from '../../core/audio/SoundEffects';
-import { MathFormattedText } from './MathFraction';
+import { MathExpression, UniversalMathText } from '../../core/math';
 
 interface InteractiveStepScaffoldingProps {
   questionNumber: number;
@@ -123,7 +123,7 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                 className="bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-baseline gap-2"
               >
                 <span className="font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-500/30 shrink-0">
-                  {v.symbol}
+                  <MathExpression math={v.symbol} />
                 </span>
                 <span className="text-slate-300 leading-tight">
                   = {v.meaning}
@@ -200,15 +200,15 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                 <div className="p-4 space-y-3.5 text-xs md:text-sm text-slate-300">
                   {/* Formula banner if exists */}
                   {st.formula && (
-                    <div className="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-lg font-mono text-xs text-indigo-300">
+                    <div className="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-lg text-xs text-indigo-300">
                       <span className="text-amber-400 font-bold mr-2">สูตรคำนวณ:</span>
-                      <MathFormattedText text={st.formula} />
+                      <UniversalMathText text={st.formula.startsWith('\\') || st.formula.includes('=') ? `$${st.formula}$` : st.formula} />
                     </div>
                   )}
 
                   {/* Scaffolding detail explanation */}
                   <div className="text-slate-300 leading-relaxed font-normal">
-                    <MathFormattedText text={st.detail} />
+                    <UniversalMathText text={st.detail} />
                   </div>
 
                   {/* Interactive Question / Input Section */}
@@ -216,7 +216,7 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                     <div className="pt-2 border-t border-slate-800/80">
                       <div className="text-xs font-semibold text-slate-200 mb-2 flex items-center gap-1.5">
                         <span className="text-amber-400 font-bold">👉 กรอกคำตอบขั้นนี้:</span>
-                        <MathFormattedText text={st.inputLabel} />
+                        <UniversalMathText text={st.inputLabel} />
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
