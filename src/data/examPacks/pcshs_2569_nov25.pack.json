@@ -1553,13 +1553,13 @@
         "baseSidesFormula": "n",
         "sampleSides": 4
       },
-      "spareImageUrl": null,
+      "spareImageUrl": "/assets/exam_packs/pcshs_2569_nov25_class/page007_img1.png",
       "stepsAlgorithm": [
         {
           "stepOrder": 1,
           "stepType": "equation_derivation",
           "title": "หาจำนวนหน้า (F) และจำนวนจุดยอด (V)",
-          "detail": "ปริซึมฐานสี่เหลี่ยม (=4$):\nหน้า = 4 + 2\nหน้า = 6\nจุดยอด = 2(4)\nจุดยอด = 8",
+          "detail": "ปริซึมฐานสี่เหลี่ยม (เมื่อ n = 4):\nหน้า = 4 + 2\nหน้า = 6\nจุดยอด = 2(4)\nจุดยอด = 8",
           "inputConfig": {
             "label": "จำนวนจุดยอดของปริซึมฐาน n เหลี่ยมในรูปของ n คือ:",
             "expectedAnswer": "2n",

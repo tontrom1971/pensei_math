@@ -137,11 +137,12 @@ export const isSubstitutionLine = (line: string): boolean => {
 export const isEquationLine = (line: string): boolean => {
   const trimmed = line.trim();
   if (!trimmed.includes('=')) return false;
-  // Exclude bullet items, variable setup ("ให้ ..."), substitution lines, or explicit inline-math prose
+  // Exclude bullet items, variable setup ("ให้ ..."), substitution lines, or heading lines ending with ":"
   if (
     trimmed.startsWith('-') ||
     trimmed.startsWith('•') ||
     trimmed.startsWith('ให้ ') ||
+    trimmed.endsWith(':') ||
     isSubstitutionLine(trimmed)
   ) {
     return false;
