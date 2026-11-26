@@ -147,7 +147,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "หาค่าเงินที่เหลือของแต่ละคน (x)",
-            "detail": "ให้เงินที่เหลือคนละ x บาท\n- ประสิทธิ์เหลือ 2/3 เดิมมี (3/2)x = 1.5x\n- ประสานเดิมมี x + 120\n- สมชาติเดิมมี x + 240\nผลรวม: 1.5x + (x + 120) + (x + 240) = 2,250 -> 3.5x + 360 = 2,250 -> 3.5x = 1,890",
+            "detail": "ให้เงินที่เหลือคนละ x บาท\n- ประสิทธิ์เหลือ 2/3 เดิมมี (3/2)x = 1.5x\n- ประสานเดิมมี x + 120\n- สมชาติเดิมมี x + 240\nผลรวม: 1.5x + (x + 120) + (x + 240) = 2,250\nดังนั้น 3.5x + 360 = 2,250\nดังนั้น 3.5x = 1,890",
             "inputLabel": "เงินที่เหลือคนละ x บาท (1,890 ÷ 3.5):",
             "expectedAnswer": 540,
             "unit": "บาท",
@@ -197,7 +197,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 1,
             "title": "สมมุติตัวแปร x, y, z และสร้างสมการในอดีต",
-            "detail": "สมมุติตัวแปร: ให้แม่อายุ x ปี, ลูกอายุ y ปี, ผลต่างอายุคงที่ z = x − y\nตอนแม่มีอายุเท่าลูก (ย้อนไป z ปี) ลูกอายุ 4 ขวบ:\ny − (x − y) = 4 -> 2y − x = 4\nดังนั้น x = 2y − 4",
+            "detail": "สมมุติตัวแปร: ให้แม่อายุ x ปี, ลูกอายุ y ปี, ผลต่างอายุคงที่ z = x − y\nตอนแม่มีอายุเท่าลูก (ย้อนไป z ปี) ลูกอายุ 4 ขวบ:\ny − (x − y) = 4\nดังนั้น 2y − x = 4\nดังนั้น x = 2y − 4",
             "inputLabel": "ค่าคงที่ในสมการ 2y − x จากข้อมูลในอดีตคือ:",
             "expectedAnswer": 4,
             "unit": "",
@@ -206,7 +206,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "สร้างสมการในอนาคตและหาอายุลูก (y)",
-            "detail": "ตอนแม่อายุ 79 ปี ลูกมีอายุเท่าแม่ในปัจจุบัน:\nx + (x − y) = 79 -> 2x − y = 79\nแทน x = 2y − 4: 2(2y − 4) − y = 79 -> 4y − 8 − y = 79 -> 3y = 87",
+            "detail": "ตอนแม่อายุ 79 ปี ลูกมีอายุเท่าแม่ในปัจจุบัน:\nx + (x − y) = 79\nดังนั้น 2x − y = 79\nแทน x = 2y − 4: 2(2y − 4) − y = 79\nดังนั้น 4y − 8 − y = 79\nดังนั้น 3y = 87",
             "inputLabel": "อายุปัจจุบันของลูก y ปี (87 ÷ 3):",
             "expectedAnswer": 29,
             "unit": "ปี",
@@ -424,7 +424,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "คำนวณเส้นผ่านศูนย์กลาง (d)",
-            "detail": "ความยาวเส้นรอบวง = πd\n198 = (22/7) × d -> d = 198 × 7 ÷ 22 = 9 × 7",
+            "detail": "ความยาวเส้นรอบวง = πd\n198 = (22/7) × d\nดังนั้น d = 198 × 7 ÷ 22 = 9 × 7",
             "formula": "C = \\pi d",
             "inputLabel": "ความยาวเส้นผ่านศูนย์กลาง (9 × 7):",
             "expectedAnswer": 63,
@@ -570,7 +570,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 3,
             "title": "แก้สมการหาจำนวนปี (x)",
-            "detail": "ผ่านไป x ปี:\nพ่อแม่เพิ่มปีละ 2x -> 84 + 2x\nลูก 3 คนเพิ่มปีละ 3x -> 24 + 3x\nสมการ: 84 + 2x = 2(24 + 3x) -> 84 + 2x = 48 + 6x -> 4x = 36",
+            "detail": "ผ่านไป x ปี:\nพ่อแม่เพิ่มปีละ 2x\nดังนั้น 84 + 2x\nลูก 3 คนเพิ่มปีละ 3x\nดังนั้น 24 + 3x\nสมการ: 84 + 2x = 2(24 + 3x)\nดังนั้น 84 + 2x = 48 + 6x\nดังนั้น 4x = 36",
             "inputLabel": "อีกกี่ปีข้างหน้า x ปี (36 ÷ 4):",
             "expectedAnswer": 9,
             "unit": "ปี",
@@ -601,7 +601,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 1,
             "title": "หาตัวตั้งก่อนหารด้วย 8",
-            "detail": "ผลหารคือ 156 เศษ 2 -> ตัวตั้ง = (156 × 8) + 2",
+            "detail": "ผลหารคือ 156 เศษ 2\nดังนั้น ตัวตั้ง = (156 × 8) + 2",
             "inputLabel": "ค่าของ (156 × 8) + 2:",
             "expectedAnswer": 1250,
             "unit": "",
@@ -619,7 +619,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 3,
             "title": "หาค่าจำนวนเริ่มต้น (x)",
-            "detail": "ก่อนหน้านี้บวกด้วย 7 -> x = 250 − 7",
+            "detail": "ก่อนหน้านี้บวกด้วย 7\nดังนั้น x = 250 − 7",
             "inputLabel": "จำนวนนับเริ่มต้น (250 − 7):",
             "expectedAnswer": 243,
             "unit": "",
@@ -755,7 +755,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 1,
             "title": "ทอนสมการผลรวมด้วย ห.ร.ม. 12",
-            "detail": "ให้ a = 12x, b = 12y โดย ห.ร.ม.(x, y) = 1 และ x < y\n12x + 12y = 180 -> 12(x + y) = 180 -> x + y = 180 ÷ 12",
+            "detail": "ให้ a = 12x, b = 12y โดย ห.ร.ม.(x, y) = 1 และ x < y\n12x + 12y = 180\nดังนั้น 12(x + y) = 180\nดังนั้น x + y = 180 ÷ 12",
             "inputLabel": "ผลบวก x + y (180 ÷ 12):",
             "expectedAnswer": 15,
             "unit": "",
@@ -904,7 +904,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 1,
             "title": "คำนวณพื้นที่จัตุรัสตรงกลาง 1 ช่องย่อย",
-            "detail": "จัตุรัสยาวด้านละ 14 ซม. -> พื้นที่ = 14 × 14",
+            "detail": "จัตุรัสยาวด้านละ 14 ซม.\nดังนั้น พื้นที่ = 14 × 14",
             "inputLabel": "พื้นที่จัตุรัส 14 × 14:",
             "expectedAnswer": 196,
             "unit": "ตร.ซม.",
@@ -983,7 +983,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "แปลงเป็นลิตร",
-            "detail": "1 ลบ.ม. = 1,000 ลิตร -> 6.8 × 1,000",
+            "detail": "1 ลบ.ม. = 1,000 ลิตร\nดังนั้น 6.8 × 1,000",
             "inputLabel": "ความจุเป็นลิตร:",
             "expectedAnswer": 6800,
             "unit": "ลิตร",

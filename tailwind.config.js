@@ -20,8 +20,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['"Prompt"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"Courier Prime"', '"Courier New"', 'monospace']
+        sans: ['"Sarabun"', '"Prompt"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
       }
     },
   },
