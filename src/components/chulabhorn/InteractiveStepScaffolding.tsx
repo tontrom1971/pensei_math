@@ -171,7 +171,7 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                     {isCorrect ? '✓' : st.step}
                   </div>
                   <span
-                    className={`text-sm font-semibold ${
+                    className={`text-sm font-semibold flex items-center gap-1.5 ${
                       isCorrect
                         ? 'text-emerald-300'
                         : isCurrent
@@ -179,7 +179,8 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                         : 'text-slate-400'
                     }`}
                   >
-                    ขั้นที่ {st.step}: {st.title}
+                    <span>ขั้นที่ {st.step}:</span>
+                    <UniversalMathText text={st.title} />
                   </span>
                 </div>
 

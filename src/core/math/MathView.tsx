@@ -126,7 +126,11 @@ export const cleanMathToLatex = (str: string): string => {
 export const isEquationLine = (line: string): boolean => {
   const trimmed = line.trim();
   if (!trimmed.includes('=')) return false;
-  // If it contains equal sign and digits/variables
+  // If line starts with a list bullet or contains Thai prose explanation without math structure
+  // Check if it's an equation structure (like "... = ..." with math symbols/numbers)
+  // But exclude bullet items like "- ประสิทธิ์เหลือ 2/3 เดิมมี (3/2)x = 1.5x"
+  if (trimmed.startsWith('-') || trimmed.startsWith('•')) return false;
+
   return /[\dxyzabcXYZABC]/.test(trimmed);
 };
 
@@ -239,9 +243,11 @@ export const UniversalMathText: React.FC<{
               }
 
               // Parenthesized arithmetic like "(2 × 120)" or "(x + 120)"
+              // Ensure it does not contain Thai characters (e.g. "(ประสานใช้ 120 บาท)")
               if (part.startsWith('(') && part.endsWith(')')) {
                 const inner = part.slice(1, -1);
-                if (/[\dxyzabc+−\-×*÷=/\\]/.test(inner)) {
+                const hasThai = /[ก-๙]/.test(inner);
+                if (!hasThai && /[\dxyzabc+−\-×*÷=/\\]/.test(inner)) {
                   const latex = `(${cleanMathToLatex(inner)})`;
                   return <MathExpression key={pIdx} math={latex} displayMode={false} />;
                 }
