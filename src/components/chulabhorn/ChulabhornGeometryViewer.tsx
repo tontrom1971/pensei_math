@@ -385,28 +385,34 @@ const LegacyGeometrySwitch: React.FC<{
             <line x1="120" y1="20" x2="120" y2="220" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3,3" />
             <line x1="20" y1="120" x2="220" y2="120" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3,3" />
 
-            {/* Shaded Semicircles on 4 outer edges */}
-            {/* Top edge semicircles: centers (70, 20) and (170, 20), radius 25 */}
-            <path d="M 45 20 A 25 25 0 0 0 95 20 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-            <path d="M 145 20 A 25 25 0 0 0 195 20 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-
-            {/* Bottom edge semicircles */}
-            <path d="M 45 220 A 25 25 0 0 1 95 220 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-            <path d="M 145 220 A 25 25 0 0 1 195 220 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-
-            {/* Left edge semicircles */}
-            <path d="M 20 45 A 25 25 0 0 1 20 95 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-            <path d="M 20 145 A 25 25 0 0 1 20 195 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-
-            {/* Right edge semicircles */}
-            <path d="M 220 45 A 25 25 0 0 0 220 95 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-            <path d="M 220 145 A 25 25 0 0 0 220 195 Z" fill="rgba(16, 185, 129, 0.45)" stroke="#10b981" strokeWidth="1.5" />
-
-            {/* Interior shaded small squares */}
-            <rect x="45" y="45" width="50" height="50" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" strokeWidth="1" />
-            <rect x="145" y="45" width="50" height="50" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" strokeWidth="1" />
-            <rect x="45" y="145" width="50" height="50" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" strokeWidth="1" />
-            <rect x="145" y="145" width="50" height="50" fill="rgba(16, 185, 129, 0.4)" stroke="#10b981" strokeWidth="1" />
+            {/* 4 Clover Cells centered at (70,70), (170,70), (70,170), (170,170) */}
+            {[
+              [70, 70],
+              [170, 70],
+              [70, 170],
+              [170, 170],
+            ].map(([cx, cy], idx) => (
+              <g key={idx}>
+                {/* 4 outward semicircles + central 50x50 square = 1 clover */}
+                <path
+                  d={`M ${cx - 25} ${cy - 25} A 25 25 0 0 1 ${cx + 25} ${cy - 25} L ${cx + 25} ${cy - 25} A 25 25 0 0 1 ${cx + 25} ${cy + 25} A 25 25 0 0 1 ${cx - 25} ${cy + 25} A 25 25 0 0 1 ${cx - 25} ${cy - 25} Z`}
+                  fill="rgba(16, 185, 129, 0.45)"
+                  stroke="#10b981"
+                  strokeWidth="1.5"
+                />
+                {/* Inner 14x14 square dashed guide */}
+                <rect
+                  x={cx - 25}
+                  y={cy - 25}
+                  width="50"
+                  height="50"
+                  fill="none"
+                  stroke="#34d399"
+                  strokeWidth="1"
+                  strokeDasharray="3,2"
+                />
+              </g>
+            ))}
 
             {/* Dimension labels */}
             <text x="70" y="75" fill="#f8fafc" fontSize="11" fontWeight="bold" textAnchor="middle">14 ซม.</text>
