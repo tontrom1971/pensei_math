@@ -206,7 +206,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "สร้างสมการในอนาคตและหาอายุลูก (y)",
-            "detail": "ตอนแม่อายุ 79 ปี ลูกมีอายุเท่าแม่ในปัจจุบัน:\nx + (x − y) = 79\nดังนั้น 2x − y = 79\nแทน x = 2y − 4: 2(2y − 4) − y = 79\nดังนั้น 4y − 8 − y = 79\nดังนั้น 3y = 87",
+            "detail": "ตอนแม่อายุ 79 ปี ลูกมีอายุเท่าแม่ในปัจจุบัน:\nx + (x − y) = 79\nดังนั้น 2x − y = 79\n[แทนค่า] แทน $x = 2y - 4$ ลงในสมการ\n2(2y − 4) − y = 79\nดังนั้น 4y − 8 − y = 79\nดังนั้น 3y = 87",
             "inputLabel": "อายุปัจจุบันของลูก y ปี (87 ÷ 3):",
             "expectedAnswer": 29,
             "unit": "ปี",
@@ -215,7 +215,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 3,
             "title": "คำนวณอายุปัจจุบันของแม่ (x)",
-            "detail": "นำอายุลูก y = 29 แทนในสมการ x = 2y − 4 = 2(29) − 4",
+            "detail": "[แทนค่า] นำอายุลูก $y = 29$ แทนในสมการ $x = 2y - 4$\nx = 2(29) − 4\nx = 58 − 4",
             "inputLabel": "อายุปัจจุบันของแม่ x ปี (58 − 4):",
             "expectedAnswer": 54,
             "unit": "ปี",
@@ -427,7 +427,7 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "คำนวณเส้นผ่านศูนย์กลาง (d)",
-            "detail": "ความยาวเส้นรอบวง = πd\n198 = (22/7) × d\nดังนั้น d = 198 × 7 ÷ 22 = 9 × 7",
+            "detail": "ความยาวเส้นรอบวง = πd\n198 = (22/7) × d\nดังนั้น d = 198 × 7 ÷ 22\nดังนั้น d = 9 × 7",
             "formula": "C = \\pi d",
             "inputLabel": "ความยาวเส้นผ่านศูนย์กลาง (9 × 7):",
             "expectedAnswer": 63,

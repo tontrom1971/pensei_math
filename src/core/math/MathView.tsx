@@ -123,15 +123,29 @@ export const cleanMathToLatex = (str: string): string => {
 };
 
 /**
+ * Checks if a string line is a substitution/callout line (e.g. "[แทนค่า] ...", "แทน x = ...")
+ * These must be rendered in a separate framed callout box and never mixed into aligned equations.
+ */
+export const isSubstitutionLine = (line: string): boolean => {
+  const trimmed = line.trim();
+  return /^(\[แทนค่า\]|แทนค่า\s|แทน\s)/.test(trimmed);
+};
+
+/**
  * Checks if a string line is a mathematical equation (contains '=' and variables/numbers)
  */
 export const isEquationLine = (line: string): boolean => {
   const trimmed = line.trim();
   if (!trimmed.includes('=')) return false;
-  // If line starts with a list bullet or contains Thai prose explanation without math structure
-  // Check if it's an equation structure (like "... = ..." with math symbols/numbers)
-  // But exclude bullet items like "- ประสิทธิ์เหลือ 2/3 เดิมมี (3/2)x = 1.5x"
-  if (trimmed.startsWith('-') || trimmed.startsWith('•')) return false;
+  // Exclude bullet items, variable setup ("ให้ ..."), substitution lines, or explicit inline-math prose
+  if (
+    trimmed.startsWith('-') ||
+    trimmed.startsWith('•') ||
+    trimmed.startsWith('ให้ ') ||
+    isSubstitutionLine(trimmed)
+  ) {
+    return false;
+  }
 
   return /[\dxyzabcXYZABC]/.test(trimmed);
 };
@@ -152,7 +166,7 @@ export const formatAlignedEquations = (equationLines: string[]): string => {
     let suffix = '';
 
     // Extract Thai prefix like "ผลรวม: ", "ดังนั้น ", "จาก "
-    const prefixMatch = raw.match(/^([ก-๙\s:()0-9]+?)\s+([0-9a-zA-Z\\/()+\-×÷=,\s.]+)$/);
+    const prefixMatch = raw.match(/^([ก-๙\s:()0-9]+?)\s+([0-9a-zA-Z\\/()+\-−×÷=,\s.^²³π]+)$/);
     if (prefixMatch && prefixMatch[1].trim().length > 0 && prefixMatch[2].includes('=')) {
       prefix = `\\text{${prefixMatch[1].trim()}} \\quad `;
       raw = prefixMatch[2].trim();
@@ -180,24 +194,31 @@ export const formatAlignedEquations = (equationLines: string[]): string => {
 
 /**
  * Universal text formatter that detects LaTeX math blocks, consecutive equation derivations,
- * and renders Thai prose alongside perfectly aligned KaTeX equations.
+ * substitution callout boxes, and renders Thai prose alongside perfectly aligned KaTeX equations.
  */
 export const UniversalMathText: React.FC<{
   text: string;
   className?: string;
-}> = ({ text, className = '' }) => {
+  nested?: boolean;
+}> = ({ text, className = '', nested = false }) => {
   if (!text) return null;
 
   // Split lines
   const rawLines = text.split('\n');
 
-  // Group lines into prose paragraphs or consecutive equation blocks
-  const blocks: Array<{ type: 'prose' | 'equation_block'; lines: string[] }> = [];
+  // Group lines into prose paragraphs, substitution callouts, or consecutive equation blocks
+  const blocks: Array<{ type: 'prose' | 'equation_block' | 'substitution'; lines: string[] }> = [];
   let currentEquationLines: string[] = [];
 
   rawLines.forEach(line => {
     const trimmed = line.trim();
-    if (isEquationLine(trimmed)) {
+    if (!nested && isSubstitutionLine(trimmed)) {
+      if (currentEquationLines.length > 0) {
+        blocks.push({ type: 'equation_block', lines: [...currentEquationLines] });
+        currentEquationLines = [];
+      }
+      blocks.push({ type: 'substitution', lines: [trimmed.replace(/^\[แทนค่า\]\s*/, '')] });
+    } else if (!nested && isEquationLine(trimmed)) {
       currentEquationLines.push(trimmed);
     } else {
       if (currentEquationLines.length > 0) {
@@ -224,6 +245,20 @@ export const UniversalMathText: React.FC<{
               className="my-3 p-4 bg-slate-950/80 rounded-2xl border border-indigo-500/30 overflow-x-auto shadow-inner"
             >
               <MathExpression math={alignedLatex} displayMode={true} />
+            </div>
+          );
+        }
+
+        if (block.type === 'substitution') {
+          return (
+            <div
+              key={bIdx}
+              className="my-2.5 px-3.5 py-2.5 bg-amber-950/30 border border-amber-500/40 rounded-xl flex flex-wrap items-center gap-2 text-amber-100 shadow-sm"
+            >
+              <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">
+                🔄 แทนค่า
+              </span>
+              <UniversalMathText text={block.lines[0]} nested={true} className="!space-y-0 text-amber-100" />
             </div>
           );
         }
