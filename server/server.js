@@ -4,9 +4,11 @@ const pool = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const { router: advanceProblemRoutes } = require('./routes/advanceProblemRoutes');
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use('/api/advance', advanceProblemRoutes);
 
 // 1. Health check
 app.get('/api/health', async (req, res) => {

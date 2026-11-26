@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { IWordProblemArchetype } from '../contracts/IMathModule';
+import { IExamSetRecord, IAdvanceProblemRecord } from '../problems/advanceProblemTypes';
 
 /**
  * STRICT DATABASE ISOLATION NOTICE:
@@ -156,6 +157,8 @@ export class PenseiMathDatabase extends Dexie {
   fluencyMatrix!: Table<IFluencyEntry, string>;
   weeklyWorksheetPacks!: Table<IWeeklyWorksheetPack, string>;
   wordProblemArchetypes!: Table<IWordProblemArchetype, string>;
+  advanceExamSets!: Table<IExamSetRecord, string>;
+  advanceProblems!: Table<IAdvanceProblemRecord, string>;
 
   constructor() {
     super('pensei_math_local_v1');
@@ -179,6 +182,11 @@ export class PenseiMathDatabase extends Dexie {
 
     this.version(5).stores({
       wordProblemArchetypes: 'archetypeId, moduleId, gradeLevel, difficultyLevel, ipstIndicator, problemCategory'
+    });
+
+    this.version(6).stores({
+      advanceExamSets: 'setId, sourceInstitution, curriculumTrack, sessionType, examDate',
+      advanceProblems: 'id, setId, orderInSet, patternId, difficulty, *tags'
     });
   }
 }

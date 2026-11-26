@@ -1,12 +1,204 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ContinuedFractionRenderer, MathExpression } from '../../core/math';
+import { IProblemVisualSpec } from '../../core/problems/advanceProblemTypes';
 
-interface ChulabhornGeometryViewerProps {
-  questionNumber: number;
-  highlightPart?: 'all' | 'formula' | 'diagram' | 'step';
+interface DynamicProblemVisualProps {
+  visualSpec?: IProblemVisualSpec | null;
+  spareImageUrl?: string | null;
+  questionNumber?: number; // Legacy fallback only
 }
 
-export const ChulabhornGeometryViewer: React.FC<ChulabhornGeometryViewerProps> = ({
+export const DynamicProblemVisual: React.FC<DynamicProblemVisualProps> = ({
+  visualSpec,
+  spareImageUrl,
+  questionNumber,
+}) => {
+  const [showSpare, setShowSpare] = useState(false);
+
+  // If no visualSpec and no spareImageUrl, fall back to legacy questionNumber only if provided
+  if (!visualSpec && !spareImageUrl) {
+    if (questionNumber) {
+      return <LegacyGeometrySwitch questionNumber={questionNumber} />;
+    }
+    return null;
+  }
+
+  // If user toggled Spare OR there is no visualSpec (only spareImageUrl)
+  if ((showSpare || !visualSpec) && spareImageUrl) {
+    return (
+      <div className="bg-slate-900 border border-amber-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+        <div className="w-full flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-amber-300">
+            📷 ภาพต้นฉบับจากเอกสาร PDF (Spare Image)
+          </span>
+          {visualSpec && (
+            <button
+              onClick={() => setShowSpare(false)}
+              className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/30 transition"
+            >
+              ✨ กลับไปดูภาพเวกเตอร์ (SVG)
+            </button>
+          )}
+        </div>
+        <img
+          src={spareImageUrl}
+          alt="ภาพประกอบโจทย์ต้นฉบับ"
+          className="max-h-72 rounded-lg border border-slate-700 bg-white p-2 object-contain"
+        />
+      </div>
+    );
+  }
+
+  const toggleBtn = spareImageUrl ? (
+    <div className="w-full flex justify-end mb-2">
+      <button
+        onClick={() => setShowSpare(true)}
+        className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition"
+      >
+        📷 ดูภาพต้นฉบับจาก PDF (Spare)
+      </button>
+    </div>
+  ) : null;
+
+  if (!visualSpec) return null;
+
+  switch (visualSpec.type) {
+    case 'image_asset':
+      return (
+        <div className="bg-slate-900 border border-indigo-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+          {visualSpec.titleTh && (
+            <div className="text-sm font-semibold text-indigo-400 mb-2">{visualSpec.titleTh}</div>
+          )}
+          <img
+            src={visualSpec.srcUrl}
+            alt={visualSpec.titleTh || 'ภาพประกอบโจทย์'}
+            className="max-h-72 rounded-lg border border-slate-700 bg-white p-2 object-contain"
+          />
+          {visualSpec.captionTh && (
+            <div className="text-xs text-slate-400 mt-2 text-center">{visualSpec.captionTh}</div>
+          )}
+        </div>
+      );
+
+    case 'custom_svg':
+      return (
+        <div className="bg-slate-900 border border-indigo-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+          {toggleBtn}
+          {visualSpec.titleTh && (
+            <div className="text-sm font-semibold text-indigo-400 mb-2">{visualSpec.titleTh}</div>
+          )}
+          <div
+            className="max-w-full overflow-x-auto"
+            dangerouslySetInnerHTML={{ __html: visualSpec.svgMarkup }}
+          />
+          {visualSpec.captionTh && (
+            <div className="text-xs text-slate-400 mt-2 text-center">{visualSpec.captionTh}</div>
+          )}
+        </div>
+      );
+
+    case 'formula_cards':
+      return (
+        <div className="bg-slate-900 border border-indigo-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+          {toggleBtn}
+          <div className="text-sm font-semibold text-indigo-400 mb-2">💡 {visualSpec.titleTh}</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-lg text-xs">
+            {visualSpec.cards.map((c, idx) => (
+              <div key={idx} className="bg-indigo-950/60 p-3 rounded-lg border border-indigo-500/40 text-center">
+                <div className="text-indigo-300 font-bold mb-2">{c.label}</div>
+                <div className="my-1">
+                  <MathExpression math={c.latex} displayMode={true} />
+                </div>
+                {c.note && <div className="text-slate-400 mt-2">{c.note}</div>}
+              </div>
+            ))}
+          </div>
+          {visualSpec.summaryTh && (
+            <div className="mt-3 text-xs bg-slate-800/80 px-3 py-2 rounded border border-slate-700 w-full text-center">
+              {visualSpec.summaryTh}
+            </div>
+          )}
+        </div>
+      );
+
+    case 'continued_fraction_ladder':
+      return (
+        <div className="bg-slate-900 border border-indigo-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+          {toggleBtn}
+          <div className="text-sm font-semibold text-indigo-400 mb-1">
+            🔢 {visualSpec.titleTh || 'แผนภาพเศษส่วนพวงองุ่น (Continued Fraction)'}
+          </div>
+          <ContinuedFractionRenderer
+            numerator={visualSpec.numerator}
+            denominator={visualSpec.denominator}
+            latexOverride={visualSpec.latexFormula}
+          />
+          {visualSpec.captionTh && (
+            <div className="text-xs text-slate-400 text-center mt-1">{visualSpec.captionTh}</div>
+          )}
+        </div>
+      );
+
+    case 'geometry_2d_shape':
+      return (
+        <div className="w-full">
+          {toggleBtn}
+          <LegacyGeometrySwitch questionNumber={5} />
+        </div>
+      );
+
+    case 'prism_3d_euler':
+      return (
+        <div className="w-full">
+          {toggleBtn}
+          <LegacyGeometrySwitch questionNumber={15} />
+        </div>
+      );
+
+    case 'annulus_circle':
+      return (
+        <div className="w-full">
+          {toggleBtn}
+          <LegacyGeometrySwitch questionNumber={16} />
+        </div>
+      );
+
+    case 'composite_clover_grid':
+      return (
+        <div className="w-full">
+          {toggleBtn}
+          <LegacyGeometrySwitch questionNumber={17} />
+        </div>
+      );
+
+    case 'tank_3d_cutaway':
+      return (
+        <div className="bg-slate-900 border border-sky-500/30 rounded-xl p-4 text-slate-100 flex flex-col items-center">
+          {toggleBtn}
+          <div className="text-sm font-semibold text-sky-400 mb-2">
+            📦 แผนภาพถังทรงสี่เหลี่ยมมุมฉาก (หักความหนาผนัง {visualSpec.wallThickness} {visualSpec.unitTh})
+          </div>
+          <div className="text-xs text-slate-300 bg-slate-950/70 px-4 py-2.5 rounded-lg border border-slate-800">
+            ขนาดภายนอก: {visualSpec.outerWidth} × {visualSpec.outerLength} × {visualSpec.outerHeight} {visualSpec.unitTh}
+            {' • '}
+            {visualSpec.hasTopLid ? 'มีฝาปิด' : 'ไม่มีฝาบน (หักก้นถังด้านเดียว)'}
+          </div>
+        </div>
+      );
+
+    default:
+      return null;
+  }
+};
+
+export const ChulabhornGeometryViewer: React.FC<{ questionNumber: number }> = ({ questionNumber }) => (
+  <LegacyGeometrySwitch questionNumber={questionNumber} />
+);
+
+const LegacyGeometrySwitch: React.FC<{
+  questionNumber: number;
+  highlightPart?: 'all' | 'formula' | 'diagram' | 'step';
+}> = ({
   questionNumber
 }) => {
   switch (questionNumber) {

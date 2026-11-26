@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const pool = require('./db');
 
 async function init() {
@@ -102,6 +104,21 @@ async function init() {
     `);
 
     console.log('[INIT DB] Successfully initialized pm_ai_didactic_candidates, pm_approved_cognitive_bugs, pm_weekly_worksheet_packs, and pm_word_problem_archetypes!');
+
+    // 5. Advance Problem Bank Tables (MySQL / MariaDB)
+    const migrationPath = path.join(__dirname, 'migrations', 'add_advance_problem_bank.sql');
+    if (fs.existsSync(migrationPath)) {
+      const sqlRaw = fs.readFileSync(migrationPath, 'utf8');
+      const statements = sqlRaw
+        .split(';')
+        .map((s) => s.replace(/^--.*$/gm, '').trim())
+        .filter((s) => s.length > 0);
+      for (const stmt of statements) {
+        await pool.query(stmt);
+      }
+      console.log('[INIT DB] Successfully initialized Advance Problem Bank tables & 15 core patterns!');
+    }
+
     process.exit(0);
   } catch (err) {
     console.error('[INIT DB ERROR]:', err);
