@@ -8,6 +8,9 @@ export interface MathExpressionProps {
   fallback?: string;
 }
 
+/**
+ * High-precision KaTeX Math Expression renderer
+ */
 export const MathExpression: React.FC<MathExpressionProps> = ({
   math,
   displayMode = false,
@@ -80,10 +83,12 @@ export const MathEquation: React.FC<MathEquationProps> = ({
   );
 };
 
+/**
+ * Continued fraction renderer (เศษส่วนพวงองุ่น)
+ */
 export const ContinuedFractionRenderer: React.FC<{
   numerator: number | string;
   denominator: number | string;
-  layers?: Array<{ whole: string | number; nextNum?: number | string }>;
   latexOverride?: string;
 }> = ({ numerator, denominator, latexOverride }) => {
   const formula = useMemo(() => {
@@ -99,85 +104,38 @@ export const ContinuedFractionRenderer: React.FC<{
 };
 
 /**
- * Enhanced Math Operator Badge Component:
- * Makes +, -, ×, ÷, = visually prominent, bold, beautifully colored, and perfectly sized
- * so students can clearly distinguish multiplication from 'x' and see all operations easily.
+ * Converts a math expression chunk (like "(2 × 120)", "1.5x + 360 = 2250", "45 × 5 = 225")
+ * into valid KaTeX LaTeX syntax.
  */
-export const MathOperatorBadge: React.FC<{ op: string }> = ({ op }) => {
-  switch (op) {
-    case '×':
-    case '*':
-      return (
-        <span
-          className="inline-flex items-center justify-center text-emerald-400 font-black text-2xl md:text-3xl mx-2 align-middle select-none leading-none drop-shadow-sm"
-          style={{ verticalAlign: '-1px' }}
-          title="คูณ"
-        >
-          ×
-        </span>
-      );
-    case '÷':
-    case '/':
-      return (
-        <span
-          className="inline-flex items-center justify-center text-sky-400 font-black text-2xl md:text-3xl mx-2 align-middle select-none leading-none drop-shadow-sm"
-          style={{ verticalAlign: '-1px' }}
-          title="หาร"
-        >
-          ÷
-        </span>
-      );
-    case '+':
-      return (
-        <span
-          className="inline-flex items-center justify-center text-amber-400 font-black text-xl md:text-2xl mx-2 align-middle select-none leading-none drop-shadow-sm"
-          title="บวก"
-        >
-          +
-        </span>
-      );
-    case '−':
-    case '-':
-      return (
-        <span
-          className="inline-flex items-center justify-center text-amber-400 font-black text-xl md:text-2xl mx-2 align-middle select-none leading-none drop-shadow-sm"
-          title="ลบ"
-        >
-          −
-        </span>
-      );
-    case '=':
-      return (
-        <span
-          className="inline-flex items-center justify-center text-slate-100 font-black text-xl md:text-2xl mx-2 align-middle select-none leading-none drop-shadow-sm"
-          title="เท่ากับ"
-        >
-          =
-        </span>
-      );
-    default:
-      return <span>{op}</span>;
-  }
+export const convertMathExpressionToLatex = (expr: string): string => {
+  let s = expr.trim();
+
+  // Replace multiplication signs with \times
+  s = s.replace(/\s*×\s*/g, ' \\times ');
+  // Replace division signs with \div
+  s = s.replace(/\s*÷\s*/g, ' \\div ');
+  // Replace minus signs with standard -
+  s = s.replace(/\s*−\s*/g, ' - ');
+  // Replace standalone fractions like 16/23 or 1/3 with \frac{16}{23}
+  s = s.replace(/(\d+)\s*\/\s*(\d+)/g, '\\frac{$1}{$2}');
+  // Replace powers like R^2 or r^2
+  s = s.replace(/\^2/g, '^2');
+
+  return s;
 };
 
 /**
- * Splits text on operators: ×, *, ÷, +, −, -, =
- * and wraps every operator in an enlarged, clearly visible badge.
- */
-export const renderProseWithMath = (text: string): React.ReactNode[] => {
-  const tokens = text.split(/([×*÷+\−\-=])/g);
-
-  return tokens.map((tok, idx) => {
-    if (['×', '*', '÷', '+', '−', '-', '='].includes(tok)) {
-      return <MathOperatorBadge key={idx} op={tok} />;
-    }
-    return <span key={idx}>{tok}</span>;
-  });
-};
-
-/**
- * Universal text formatter that detects LaTeX math blocks ($math$, $$math$$, a/b)
- * and formats all math operators (+, -, ×, ÷, =) to be large and legible.
+ * Intelligently parses mixed Thai text and mathematical formulas.
+ * Detects:
+ * 1. Explicit LaTeX: $$...$$ or $...$
+ * 2. Parenthesized math calculations: e.g. "(2 × 120)", "(45 × 5)", "((แรก + ท้าย) / 2)"
+ * 3. Math equations: e.g. "3.5x + 360 = 2,250", "d = 198 × 7 ÷ 22"
+ * 4. Standalone fractions: "1/3", "4/5", "16/23"
+ *
+ * Automatically renders ALL of them through KaTeX so:
+ * - Multiplication is a genuine mathematical \times, never a squashed unicode asterisk/cross
+ * - Numbers and variables (x, y, z) follow international mathematical typesetting
+ * - Fractions are true stacked vertical fractions
  */
 export const UniversalMathText: React.FC<{
   text: string;
@@ -192,30 +150,117 @@ export const UniversalMathText: React.FC<{
       {lines.map((line, lIdx) => {
         if (!line.trim()) return <div key={lIdx} className="h-1" />;
 
-        // Match LaTeX display/inline math or numeric fractions like 16/23
-        const parts = line.split(/(\$\$[\s\S]+?\$\$|\$[\s\S]+?\$|\b\d+\s*\/\s*\d+\b)/g);
+        // Match math blocks:
+        // 1. Explicit LaTeX: $$...$$ or $...$
+        // 2. Math inside parentheses: \((?:[^)]*[\d+−\-×*÷=/^][^)]*)\)
+        // 3. Equations or arithmetic: e.g. "1.5x + (x + 120) = 2,250" or "45 × 5 = 225"
+        // 4. Standalone fractions: \d+/\d+
+        const regex = /(\$\$[\s\S]+?\$\$|\$[\s\S]+?\$|\([^)]*[\dxyzabcXYZABC+−\-×*÷=][^)]*\)|\b\d+x\b|\b[xyz]\b\s*=\s*[\d.]+|\b\d+\s*\/\s*\d+\b)/g;
+
+        const parts = line.split(regex);
 
         return (
-          <div key={lIdx} className="flex flex-wrap items-center gap-y-1">
+          <div key={lIdx} className="flex flex-wrap items-baseline gap-x-1.5">
             {parts.map((part, pIdx) => {
+              if (!part) return null;
+
+              // Explicit block math
               if (part.startsWith('$$') && part.endsWith('$$')) {
                 const math = part.slice(2, -2);
                 return (
-                  <div key={pIdx} className="w-full my-1">
+                  <div key={pIdx} className="w-full my-1.5">
                     <MathExpression math={math} displayMode={true} />
                   </div>
                 );
               }
+
+              // Explicit inline math
               if (part.startsWith('$') && part.endsWith('$')) {
                 const math = part.slice(1, -1);
                 return <MathExpression key={pIdx} math={math} displayMode={false} />;
               }
+
+              // Parenthesized math like "(2 × 120)" or "(45 × 5)"
+              if (part.startsWith('(') && part.endsWith(')')) {
+                const inner = part.slice(1, -1);
+                // Check if inner contains math operators or digits
+                if (/[\dxyzabc+−\-×*÷=/\\]/.test(inner)) {
+                  const latex = `(${convertMathExpressionToLatex(inner)})`;
+                  return (
+                    <span key={pIdx} className="inline-block text-base md:text-lg font-medium mx-1">
+                      <MathExpression math={latex} displayMode={false} />
+                    </span>
+                  );
+                }
+              }
+
+              // Standalone fraction like "16/23"
               const fracMatch = part.match(/^(\d+)\s*\/\s*(\d+)$/);
               if (fracMatch) {
                 const [, n, d] = fracMatch;
                 return <MathExpression key={pIdx} math={`\\frac{${n}}{${d}}`} displayMode={false} />;
               }
-              return <React.Fragment key={pIdx}>{renderProseWithMath(part)}</React.Fragment>;
+
+              // Variable equals number, e.g. "x = 540" or "3.5x = 1,890"
+              if (/^[xyz]\s*=\s*[\d,.]+$/i.test(part.trim())) {
+                const latex = convertMathExpressionToLatex(part.replace(/,/g, ''));
+                return (
+                  <span key={pIdx} className="inline-block text-base md:text-lg font-medium mx-1">
+                    <MathExpression math={latex} displayMode={false} />
+                  </span>
+                );
+              }
+
+              // General Thai / Plain text with inline math operators replaced cleanly
+              // If part contains standalone ×, ÷, +, −, =
+              if (/[×÷+\−=]/.test(part)) {
+                // Split sub-tokens to render operators via KaTeX
+                const subTokens = part.split(/([×÷+\−=])/g);
+                return (
+                  <React.Fragment key={pIdx}>
+                    {subTokens.map((tok, tIdx) => {
+                      if (tok === '×') {
+                        return (
+                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
+                            <MathExpression math="\times" className="text-emerald-400 font-bold text-lg md:text-xl" />
+                          </span>
+                        );
+                      }
+                      if (tok === '÷') {
+                        return (
+                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
+                            <MathExpression math="\div" className="text-sky-400 font-bold text-lg md:text-xl" />
+                          </span>
+                        );
+                      }
+                      if (tok === '+') {
+                        return (
+                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
+                            <MathExpression math="+" className="text-amber-400 font-bold text-base md:text-lg" />
+                          </span>
+                        );
+                      }
+                      if (tok === '−' || tok === '-') {
+                        return (
+                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
+                            <MathExpression math="-" className="text-amber-400 font-bold text-base md:text-lg" />
+                          </span>
+                        );
+                      }
+                      if (tok === '=') {
+                        return (
+                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
+                            <MathExpression math="=" className="text-slate-100 font-bold text-base md:text-lg" />
+                          </span>
+                        );
+                      }
+                      return <span key={tIdx}>{tok}</span>;
+                    })}
+                  </React.Fragment>
+                );
+              }
+
+              return <span key={pIdx}>{part}</span>;
             })}
           </div>
         );
