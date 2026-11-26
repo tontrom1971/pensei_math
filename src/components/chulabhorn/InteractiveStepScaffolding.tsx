@@ -116,16 +116,16 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
             <span>🏷️</span>
             <span>นิยามตัวแปรและความหมายในข้อนี้ (Variable Definitions):</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 gap-2 text-xs">
             {variableDefinitions.map((v, vIdx) => (
               <div
                 key={vIdx}
-                className="bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-baseline gap-2"
+                className="bg-slate-900/80 px-3 py-2 rounded-lg border border-slate-800 flex items-baseline gap-2.5 overflow-x-auto"
               >
                 <span className="font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-500/30 shrink-0">
                   <MathExpression math={v.symbol} />
                 </span>
-                <div className="text-slate-300 leading-tight">
+                <div className="text-slate-300 leading-normal flex-1">
                   = <UniversalMathText text={v.meaning} />
                 </div>
               </div>
@@ -203,7 +203,7 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                   {st.formula && (
                     <div className="p-3 bg-indigo-950/40 border border-indigo-500/30 rounded-lg text-xs text-indigo-300">
                       <span className="text-amber-400 font-bold mr-2">สูตรคำนวณ:</span>
-                      <UniversalMathText text={st.formula.startsWith('\\') || st.formula.includes('=') ? `$${st.formula}$` : st.formula} />
+                      <MathExpression math={st.formula.replace(/^\$+|\$+$/g, '')} displayMode={true} />
                     </div>
                   )}
 

@@ -255,13 +255,24 @@ export const UniversalMathText: React.FC<{
               // Parenthesized segment like "(จาก 23/16 = 1 + 7/16)" or "(2 × 120)" or "(x + 120)"
               if (part.startsWith('(') && part.endsWith(')')) {
                 const inner = part.slice(1, -1);
-                // Check if it has Thai intro like "จาก 23/16 = 1 + 7/16"
-                const thaiMathMatch = inner.match(/^([ก-๙\s]+)\s+([\dxyzabc+−\-×*÷=\s\/,.]+)$/);
-                if (thaiMathMatch) {
+                // Check if it has Thai intro like "จาก 23/16 = 1 + 7/16 ได้ a = 1"
+                const thaiMatch = inner.match(/^([ก-๙\s]+)\s+([\dxyzabc+−\-×*÷=\s\/,.]+?)(?:\s+([ก-๙]+.*))?$/);
+                if (thaiMatch) {
+                  const lead = thaiMatch[1].trim();
+                  const formula = thaiMatch[2].trim();
+                  const trail = thaiMatch[3] ? thaiMatch[3].trim() : '';
                   return (
-                    <span key={pIdx} className="inline-flex items-baseline gap-1">
-                      <span>({thaiMathMatch[1].trim()}</span>
-                      <MathExpression math={cleanMathToLatex(thaiMathMatch[2])} displayMode={false} />
+                    <span key={pIdx} className="inline-flex items-baseline gap-1.5 ml-1">
+                      <span>({lead}</span>
+                      <MathExpression math={cleanMathToLatex(formula)} displayMode={false} />
+                      {trail ? (
+                        <>
+                          <span>{trail.split(' ')[0]}</span>
+                          {trail.includes('=') && (
+                            <MathExpression math={cleanMathToLatex(trail.substring(trail.indexOf(' ')).trim())} displayMode={false} />
+                          )}
+                        </>
+                      ) : null}
                       <span>)</span>
                     </span>
                   );
