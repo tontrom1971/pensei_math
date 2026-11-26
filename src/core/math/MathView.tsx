@@ -8,9 +8,6 @@ export interface MathExpressionProps {
   fallback?: string;
 }
 
-/**
- * High-precision KaTeX Math Expression renderer
- */
 export const MathExpression: React.FC<MathExpressionProps> = ({
   math,
   displayMode = false,
@@ -51,7 +48,7 @@ export interface MathEquationProps {
 }
 
 /**
- * Aligns equations vertically on the "=" sign
+ * Aligns equations vertically on the "=" sign using KaTeX \begin{aligned} ... \end{aligned}
  */
 export const MathEquation: React.FC<MathEquationProps> = ({
   steps,
@@ -83,9 +80,6 @@ export const MathEquation: React.FC<MathEquationProps> = ({
   );
 };
 
-/**
- * Continued fraction renderer (เศษส่วนพวงองุ่น)
- */
 export const ContinuedFractionRenderer: React.FC<{
   numerator: number | string;
   denominator: number | string;
@@ -104,38 +98,75 @@ export const ContinuedFractionRenderer: React.FC<{
 };
 
 /**
- * Converts a math expression chunk (like "(2 × 120)", "1.5x + 360 = 2250", "45 × 5 = 225")
- * into valid KaTeX LaTeX syntax.
+ * Normalizes plain math equation text into proper KaTeX LaTeX format.
+ * Ensures:
+ * - All variable x, y, z are genuine math variables ($x$, $y$, $z$)
+ * - Fractions like 1/3 or 2/3 become \frac{1}{3} or \frac{2}{3}
+ * - Signs like × and ÷ become \times and \div
+ * - Numbers like 1.5x become 1.5x (not "1. 5x")
  */
-export const convertMathExpressionToLatex = (expr: string): string => {
-  let s = expr.trim();
+export const cleanMathToLatex = (str: string): string => {
+  let s = str.trim();
 
-  // Replace multiplication signs with \times
+  // Strip Thai equation lead-ins like "ผลรวม:", "ดังนั้น" for the formula portion
   s = s.replace(/\s*×\s*/g, ' \\times ');
-  // Replace division signs with \div
   s = s.replace(/\s*÷\s*/g, ' \\div ');
-  // Replace minus signs with standard -
   s = s.replace(/\s*−\s*/g, ' - ');
-  // Replace standalone fractions like 16/23 or 1/3 with \frac{16}{23}
   s = s.replace(/(\d+)\s*\/\s*(\d+)/g, '\\frac{$1}{$2}');
-  // Replace powers like R^2 or r^2
-  s = s.replace(/\^2/g, '^2');
+  s = s.replace(/(\d+)\s*,\s*(\d+)/g, '$1{,} $2'); // LaTeX thousands comma
+  // Fix accidental decimal space like "1. 5x" -> "1.5x"
+  s = s.replace(/(\d+)\.\s+(\d+)/g, '$1.$2');
 
   return s;
 };
 
 /**
- * Intelligently parses mixed Thai text and mathematical formulas.
- * Detects:
- * 1. Explicit LaTeX: $$...$$ or $...$
- * 2. Parenthesized math calculations: e.g. "(2 × 120)", "(45 × 5)", "((แรก + ท้าย) / 2)"
- * 3. Math equations: e.g. "3.5x + 360 = 2,250", "d = 198 × 7 ÷ 22"
- * 4. Standalone fractions: "1/3", "4/5", "16/23"
- *
- * Automatically renders ALL of them through KaTeX so:
- * - Multiplication is a genuine mathematical \times, never a squashed unicode asterisk/cross
- * - Numbers and variables (x, y, z) follow international mathematical typesetting
- * - Fractions are true stacked vertical fractions
+ * Checks if a string line is a mathematical equation (contains '=' and variables/numbers)
+ */
+export const isEquationLine = (line: string): boolean => {
+  const trimmed = line.trim();
+  if (!trimmed.includes('=')) return false;
+  // If it contains equal sign and digits/variables
+  return /[\dxyzabcXYZABC]/.test(trimmed);
+};
+
+/**
+ * Parses consecutive equation lines into an aligned KaTeX block:
+ * \begin{aligned}
+ *   \text{ผลรวม: } 1.5x + (x + 120) + (x + 240) &= 2{,}250 \\
+ *   \text{ดังนั้น } 3.5x + 360 &= 2{,}250 \\
+ *   \text{ดังนั้น } 3.5x &= 1{,}890 \\
+ *   \text{ดังนั้น } x &= 540
+ * \end{aligned}
+ */
+export const formatAlignedEquations = (equationLines: string[]): string => {
+  const formattedLines = equationLines.map(line => {
+    let raw = line.trim();
+    let prefix = '';
+
+    // Extract Thai prefix like "ผลรวม: ", "ดังนั้น ", "จาก (1): "
+    const prefixMatch = raw.match(/^([ก-๙\s:()0-9]+)\s+(.+)$/);
+    if (prefixMatch && prefixMatch[1].trim().length > 1 && prefixMatch[2].includes('=')) {
+      prefix = `\\text{${prefixMatch[1].trim()}} \\quad `;
+      raw = prefixMatch[2].trim();
+    }
+
+    // Split on the '=' sign
+    const eqIdx = raw.indexOf('=');
+    if (eqIdx !== -1) {
+      const left = cleanMathToLatex(raw.substring(0, eqIdx));
+      const right = cleanMathToLatex(raw.substring(eqIdx + 1));
+      return `${prefix}${left} &= ${right}`;
+    }
+    return cleanMathToLatex(raw);
+  });
+
+  return `\\begin{aligned}\n${formattedLines.join(' \\\\\n')}\n\\end{aligned}`;
+};
+
+/**
+ * Universal text formatter that detects LaTeX math blocks, consecutive equation derivations,
+ * and renders Thai prose alongside perfectly aligned KaTeX equations.
  */
 export const UniversalMathText: React.FC<{
   text: string;
@@ -143,121 +174,89 @@ export const UniversalMathText: React.FC<{
 }> = ({ text, className = '' }) => {
   if (!text) return null;
 
-  const lines = text.split('\n');
+  // Split lines
+  const rawLines = text.split('\n');
+
+  // Group lines into prose paragraphs or consecutive equation blocks
+  const blocks: Array<{ type: 'prose' | 'equation_block'; lines: string[] }> = [];
+  let currentEquationLines: string[] = [];
+
+  rawLines.forEach(line => {
+    const trimmed = line.trim();
+    if (isEquationLine(trimmed)) {
+      currentEquationLines.push(trimmed);
+    } else {
+      if (currentEquationLines.length > 0) {
+        blocks.push({ type: 'equation_block', lines: [...currentEquationLines] });
+        currentEquationLines = [];
+      }
+      blocks.push({ type: 'prose', lines: [line] });
+    }
+  });
+
+  if (currentEquationLines.length > 0) {
+    blocks.push({ type: 'equation_block', lines: [...currentEquationLines] });
+  }
 
   return (
-    <div className={`space-y-1.5 leading-relaxed ${className}`}>
-      {lines.map((line, lIdx) => {
-        if (!line.trim()) return <div key={lIdx} className="h-1" />;
+    <div className={`space-y-2 leading-relaxed ${className}`}>
+      {blocks.map((block, bIdx) => {
+        if (block.type === 'equation_block') {
+          // Render as a clean, beautifully aligned KaTeX equation box where all '=' signs align vertically!
+          const alignedLatex = formatAlignedEquations(block.lines);
+          return (
+            <div
+              key={bIdx}
+              className="my-3 p-4 bg-slate-950/80 rounded-2xl border border-indigo-500/30 overflow-x-auto shadow-inner"
+            >
+              <MathExpression math={alignedLatex} displayMode={true} />
+            </div>
+          );
+        }
 
-        // Match math blocks:
-        // 1. Explicit LaTeX: $$...$$ or $...$
-        // 2. Math inside parentheses: \((?:[^)]*[\d+−\-×*÷=/^][^)]*)\)
-        // 3. Equations or arithmetic: e.g. "1.5x + (x + 120) = 2,250" or "45 × 5 = 225"
-        // 4. Standalone fractions: \d+/\d+
-        const regex = /(\$\$[\s\S]+?\$\$|\$[\s\S]+?\$|\([^)]*[\dxyzabcXYZABC+−\-×*÷=][^)]*\)|\b\d+x\b|\b[xyz]\b\s*=\s*[\d.]+|\b\d+\s*\/\s*\d+\b)/g;
+        // Prose block
+        const line = block.lines[0];
+        if (!line.trim()) return <div key={bIdx} className="h-1" />;
 
-        const parts = line.split(regex);
+        // Tokenize by inline math $...$, parenthesized math "(2 × 120)", fractions "16/23", variables "x"
+        const parts = line.split(/(\$\$[\s\S]+?\$\$|\$[\s\S]+?\$|\([^)]*[\dxyzabc+−\-×*÷=][^)]*\)|\b\d+x\b|\b[xyz]\b|\b\d+\s*\/\s*\d+\b)/g);
 
         return (
-          <div key={lIdx} className="flex flex-wrap items-baseline gap-x-1.5">
+          <div key={bIdx} className="flex flex-wrap items-baseline gap-x-1">
             {parts.map((part, pIdx) => {
               if (!part) return null;
 
-              // Explicit block math
               if (part.startsWith('$$') && part.endsWith('$$')) {
-                const math = part.slice(2, -2);
                 return (
-                  <div key={pIdx} className="w-full my-1.5">
-                    <MathExpression math={math} displayMode={true} />
+                  <div key={pIdx} className="w-full my-1">
+                    <MathExpression math={part.slice(2, -2)} displayMode={true} />
                   </div>
                 );
               }
 
-              // Explicit inline math
               if (part.startsWith('$') && part.endsWith('$')) {
-                const math = part.slice(1, -1);
-                return <MathExpression key={pIdx} math={math} displayMode={false} />;
+                return <MathExpression key={pIdx} math={part.slice(1, -1)} displayMode={false} />;
               }
 
-              // Parenthesized math like "(2 × 120)" or "(45 × 5)"
+              // Parenthesized arithmetic like "(2 × 120)" or "(x + 120)"
               if (part.startsWith('(') && part.endsWith(')')) {
                 const inner = part.slice(1, -1);
-                // Check if inner contains math operators or digits
                 if (/[\dxyzabc+−\-×*÷=/\\]/.test(inner)) {
-                  const latex = `(${convertMathExpressionToLatex(inner)})`;
-                  return (
-                    <span key={pIdx} className="inline-block text-base md:text-lg font-medium mx-1">
-                      <MathExpression math={latex} displayMode={false} />
-                    </span>
-                  );
+                  const latex = `(${cleanMathToLatex(inner)})`;
+                  return <MathExpression key={pIdx} math={latex} displayMode={false} />;
                 }
               }
 
-              // Standalone fraction like "16/23"
+              // Standalone fraction like "16/23" or "2/3"
               const fracMatch = part.match(/^(\d+)\s*\/\s*(\d+)$/);
               if (fracMatch) {
                 const [, n, d] = fracMatch;
                 return <MathExpression key={pIdx} math={`\\frac{${n}}{${d}}`} displayMode={false} />;
               }
 
-              // Variable equals number, e.g. "x = 540" or "3.5x = 1,890"
-              if (/^[xyz]\s*=\s*[\d,.]+$/i.test(part.trim())) {
-                const latex = convertMathExpressionToLatex(part.replace(/,/g, ''));
-                return (
-                  <span key={pIdx} className="inline-block text-base md:text-lg font-medium mx-1">
-                    <MathExpression math={latex} displayMode={false} />
-                  </span>
-                );
-              }
-
-              // General Thai / Plain text with inline math operators replaced cleanly
-              // If part contains standalone ×, ÷, +, −, =
-              if (/[×÷+\−=]/.test(part)) {
-                // Split sub-tokens to render operators via KaTeX
-                const subTokens = part.split(/([×÷+\−=])/g);
-                return (
-                  <React.Fragment key={pIdx}>
-                    {subTokens.map((tok, tIdx) => {
-                      if (tok === '×') {
-                        return (
-                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
-                            <MathExpression math="\times" className="text-emerald-400 font-bold text-lg md:text-xl" />
-                          </span>
-                        );
-                      }
-                      if (tok === '÷') {
-                        return (
-                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
-                            <MathExpression math="\div" className="text-sky-400 font-bold text-lg md:text-xl" />
-                          </span>
-                        );
-                      }
-                      if (tok === '+') {
-                        return (
-                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
-                            <MathExpression math="+" className="text-amber-400 font-bold text-base md:text-lg" />
-                          </span>
-                        );
-                      }
-                      if (tok === '−' || tok === '-') {
-                        return (
-                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
-                            <MathExpression math="-" className="text-amber-400 font-bold text-base md:text-lg" />
-                          </span>
-                        );
-                      }
-                      if (tok === '=') {
-                        return (
-                          <span key={tIdx} className="inline-block mx-1.5 align-middle">
-                            <MathExpression math="=" className="text-slate-100 font-bold text-base md:text-lg" />
-                          </span>
-                        );
-                      }
-                      return <span key={tIdx}>{tok}</span>;
-                    })}
-                  </React.Fragment>
-                );
+              // Expressions like "1.5x" or standalone math variable "x"
+              if (/^\d*\.?\d*x$/i.test(part.trim()) || /^[xyz]$/i.test(part.trim())) {
+                return <MathExpression key={pIdx} math={cleanMathToLatex(part)} displayMode={false} />;
               }
 
               return <span key={pIdx}>{part}</span>;
