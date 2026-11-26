@@ -108,10 +108,12 @@ export const ContinuedFractionRenderer: React.FC<{
 export const cleanMathToLatex = (str: string): string => {
   let s = str.trim();
 
-  // Strip Thai equation lead-ins like "ผลรวม:", "ดังนั้น" for the formula portion
   s = s.replace(/\s*×\s*/g, ' \\times ');
   s = s.replace(/\s*÷\s*/g, ' \\div ');
   s = s.replace(/\s*−\s*/g, ' - ');
+  
+  // Continued / complex fractions like "1 / (23/16)" -> "\frac{1}{\frac{23}{16}}"
+  s = s.replace(/(\d+)\s*\/\s*\(\s*(\d+)\s*\/\s*(\d+)\s*\)/g, '\\frac{$1}{\\frac{$2}{$3}}');
   s = s.replace(/(\d+)\s*\/\s*(\d+)/g, '\\frac{$1}{$2}');
   s = s.replace(/(\d+)\s*,\s*(\d+)/g, '$1{,} $2'); // LaTeX thousands comma
   // Fix accidental decimal space like "1. 5x" -> "1.5x"
@@ -147,12 +149,20 @@ export const formatAlignedEquations = (equationLines: string[]): string => {
   const formattedLines = equationLines.map(line => {
     let raw = line.trim();
     let prefix = '';
+    let suffix = '';
 
-    // Extract Thai prefix like "ผลรวม: ", "ดังนั้น ", "จาก (1): "
-    const prefixMatch = raw.match(/^([ก-๙\s:()0-9]+)\s+(.+)$/);
-    if (prefixMatch && prefixMatch[1].trim().length > 1 && prefixMatch[2].includes('=')) {
+    // Extract Thai prefix like "ผลรวม: ", "ดังนั้น ", "จาก "
+    const prefixMatch = raw.match(/^([ก-๙\s:()0-9]+?)\s+([0-9a-zA-Z\\/()+\-×÷=,\s.]+)$/);
+    if (prefixMatch && prefixMatch[1].trim().length > 0 && prefixMatch[2].includes('=')) {
       prefix = `\\text{${prefixMatch[1].trim()}} \\quad `;
       raw = prefixMatch[2].trim();
+    }
+
+    // Extract Thai trailing suffix like " ดังนั้น a เป็นจำนวนเต็ม"
+    const suffixMatch = raw.match(/^(.+?)\s+([ก-๙][ก-๙\s0-9a-zA-Z]*)$/);
+    if (suffixMatch && suffixMatch[1].includes('=')) {
+      raw = suffixMatch[1].trim();
+      suffix = ` \\quad \\text{${suffixMatch[2].trim()}}`;
     }
 
     // Split on the '=' sign
@@ -160,9 +170,9 @@ export const formatAlignedEquations = (equationLines: string[]): string => {
     if (eqIdx !== -1) {
       const left = cleanMathToLatex(raw.substring(0, eqIdx));
       const right = cleanMathToLatex(raw.substring(eqIdx + 1));
-      return `${prefix}${left} &= ${right}`;
+      return `${prefix}${left} &= ${right}${suffix}`;
     }
-    return cleanMathToLatex(raw);
+    return `${prefix}${cleanMathToLatex(raw)}${suffix}`;
   });
 
   return `\\begin{aligned}\n${formattedLines.join(' \\\\\n')}\n\\end{aligned}`;
@@ -222,7 +232,7 @@ export const UniversalMathText: React.FC<{
         const line = block.lines[0];
         if (!line.trim()) return <div key={bIdx} className="h-1" />;
 
-        // Tokenize by inline math $...$, parenthesized math "(2 × 120)", fractions "16/23", variables "x"
+        // Tokenize by inline math $...$, parenthesized math "(2 × 120)", equations in parentheses "(จาก 23/16 = 1 + 7/16)", fractions "16/23", variables "x"
         const parts = line.split(/(\$\$[\s\S]+?\$\$|\$[\s\S]+?\$|\([^)]*[\dxyzabc+−\-×*÷=][^)]*\)|\b\d+x\b|\b[xyz]\b|\b\d+\s*\/\s*\d+\b)/g);
 
         return (
@@ -242,10 +252,21 @@ export const UniversalMathText: React.FC<{
                 return <MathExpression key={pIdx} math={part.slice(1, -1)} displayMode={false} />;
               }
 
-              // Parenthesized arithmetic like "(2 × 120)" or "(x + 120)"
-              // Ensure it does not contain Thai characters (e.g. "(ประสานใช้ 120 บาท)")
+              // Parenthesized segment like "(จาก 23/16 = 1 + 7/16)" or "(2 × 120)" or "(x + 120)"
               if (part.startsWith('(') && part.endsWith(')')) {
                 const inner = part.slice(1, -1);
+                // Check if it has Thai intro like "จาก 23/16 = 1 + 7/16"
+                const thaiMathMatch = inner.match(/^([ก-๙\s]+)\s+([\dxyzabc+−\-×*÷=\s\/,.]+)$/);
+                if (thaiMathMatch) {
+                  return (
+                    <span key={pIdx} className="inline-flex items-baseline gap-1">
+                      <span>({thaiMathMatch[1].trim()}</span>
+                      <MathExpression math={cleanMathToLatex(thaiMathMatch[2])} displayMode={false} />
+                      <span>)</span>
+                    </span>
+                  );
+                }
+
                 const hasThai = /[ก-๙]/.test(inner);
                 if (!hasThai && /[\dxyzabc+−\-×*÷=/\\]/.test(inner)) {
                   const latex = `(${cleanMathToLatex(inner)})`;

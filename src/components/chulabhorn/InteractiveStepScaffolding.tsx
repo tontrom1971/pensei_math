@@ -125,9 +125,9 @@ export const InteractiveStepScaffolding: React.FC<InteractiveStepScaffoldingProp
                 <span className="font-mono font-bold text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-500/30 shrink-0">
                   <MathExpression math={v.symbol} />
                 </span>
-                <span className="text-slate-300 leading-tight">
-                  = {v.meaning}
-                </span>
+                <div className="text-slate-300 leading-tight">
+                  = <UniversalMathText text={v.meaning} />
+                </div>
               </div>
             ))}
           </div>

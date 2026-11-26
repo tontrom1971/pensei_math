@@ -235,15 +235,15 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
     variableDefinitions: [
       {
             "symbol": "a",
-            "meaning": "จำนวนเต็มชั้นแรกของเศษส่วนต่อเนื่อง (จาก 23/16 = 1 + 7/16)"
+            "meaning": "จำนวนเต็มชั้นแรกของเศษส่วนต่อเนื่อง (จาก 23/16 = 1 + 7/16 ได้ a = 1)"
       },
       {
             "symbol": "b",
-            "meaning": "จำนวนเต็มชั้นที่สองของเศษส่วนต่อเนื่อง (จาก 16/7 = 2 + 2/7)"
+            "meaning": "จำนวนเต็มชั้นที่สองของเศษส่วนต่อเนื่อง (จาก 16/7 = 2 + 2/7 ได้ b = 2)"
       },
       {
             "symbol": "c",
-            "meaning": "จำนวนเต็มชั้นที่สามของเศษส่วนต่อเนื่อง (จาก 7/2 = 3 + 1/2)"
+            "meaning": "จำนวนเต็มชั้นที่สามของเศษส่วนต่อเนื่อง (จาก 7/2 = 3 + 1/2 ได้ c = 3)"
       }
 ],
     topic: 'เศษส่วนต่อเนื่อง (Continued Fractions)',
@@ -256,7 +256,8 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 1,
             "title": "กลับเศษส่วนชั้นแรกเพื่อหาค่า a",
-            "detail": "จาก 16/23 = 1 / (23/16)\n23/16 = 1 + 7/16 ดังนั้น a เป็นจำนวนเต็ม",
+            "formula": "\\frac{16}{23} = \\cfrac{1}{\\frac{23}{16}}",
+            "detail": "จาก 16/23 = 1 / (23/16)\n23/16 = 1 + 7/16\nดังนั้นจะได้จำนวนเต็มชั้นแรก a = 1",
             "inputLabel": "ค่าของ a เท่ากับ:",
             "expectedAnswer": 1,
             "unit": "",
@@ -265,7 +266,8 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 2,
             "title": "กลับเศษส่วนชั้นที่สองเพื่อหาค่า b",
-            "detail": "1 / (7/16) = 16/7\n16/7 = 2 + 2/7 ดังนั้น b เป็นจำนวนเต็ม",
+            "formula": "\\cfrac{1}{\\frac{7}{16}} = \\frac{16}{7}",
+            "detail": "1 / (7/16) = 16/7\n16/7 = 2 + 2/7\nดังนั้นจะได้จำนวนเต็มชั้นที่สอง b = 2",
             "inputLabel": "ค่าของ b เท่ากับ:",
             "expectedAnswer": 2,
             "unit": "",
@@ -274,7 +276,8 @@ export const CHULABHORN_NOV25_PROBLEMS: IChulabhornProblem[] = [
       {
             "step": 3,
             "title": "กลับเศษส่วนชั้นที่สามเพื่อหาค่า c",
-            "detail": "1 / (2/7) = 7/2\n7/2 = 3 + 1/2 เทียบกับ c + 1/2",
+            "formula": "\\cfrac{1}{\\frac{2}{7}} = \\frac{7}{2}",
+            "detail": "1 / (2/7) = 7/2\n7/2 = 3 + 1/2\nเทียบกับรูป c + 1/2 จะได้ c = 3",
             "inputLabel": "ค่าของ c เท่ากับ:",
             "expectedAnswer": 3,
             "unit": "",
