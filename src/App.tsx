@@ -28,7 +28,7 @@ type AppView =
   | 'word-problems';
 
 export const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<AppView>('chulabhorn-exam');
+  const [currentView, setCurrentView] = useState<AppView>('home');
   const [selectedModuleId, setSelectedModuleId] = useState<string>('multiplication');
   const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel>(1);
   const [currentWeeklyPackId, setCurrentWeeklyPackId] = useState<string | undefined>(undefined);
@@ -58,7 +58,7 @@ export const App: React.FC = () => {
       else if (hash.includes('datalog')) setCurrentView('datalog');
       else if (hash.includes('progress')) setCurrentView('progress');
       else if (hash === '#/home') setCurrentView('home');
-      else if (hash === '' || hash === '#' || hash === '#/') setCurrentView('chulabhorn-exam');
+      else if (hash === '' || hash === '#' || hash === '#/') setCurrentView('home');
     };
     handleHash();
     window.addEventListener('hashchange', handleHash);
@@ -142,6 +142,7 @@ export const App: React.FC = () => {
             }}
             onOpenDatalog={() => setCurrentView('datalog')}
             onOpenWordProblems={() => setCurrentView('word-problems')}
+            onOpenChulabhorn={() => setCurrentView('chulabhorn-exam')}
           />
         )}
 

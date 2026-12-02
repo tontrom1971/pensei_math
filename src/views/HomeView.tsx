@@ -41,6 +41,7 @@ interface HomeViewProps {
   onStartRecommendedWorksheet?: (moduleId: string, level: number) => void;
   onOpenDatalog: () => void;
   onOpenWordProblems?: () => void;
+  onOpenChulabhorn?: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -53,7 +54,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenPlacementReport,
   onStartRecommendedWorksheet,
   onOpenDatalog,
-  onOpenWordProblems
+  onOpenWordProblems,
+  onOpenChulabhorn
 }) => {
   const { lang, t } = useI18n();
   const modules = moduleRegistry.getAll();
@@ -360,6 +362,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <span>{lang === 'th' ? 'โจทย์ปัญหา สสวท.' : 'Word Problems'}</span>
                   </button>
                 )}
+                {onOpenChulabhorn && (
+                  <button
+                    onClick={onOpenChulabhorn}
+                    className="px-3.5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl border border-amber-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-md active:scale-95"
+                  >
+                    <span>🎓</span>
+                    <span>{lang === 'th' ? 'ติวสอบเข้า จภ. (Advance)' : 'PCSHS Advance Math'}</span>
+                  </button>
+                )}
 
                 {/* Option to retake pretest */}
                 <button
@@ -411,6 +422,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   >
                     <span>📖</span>
                     <span>{lang === 'th' ? 'โจทย์ปัญหา สสวท.' : 'Word Problems'}</span>
+                  </button>
+                )}
+                {onOpenChulabhorn && (
+                  <button
+                    onClick={onOpenChulabhorn}
+                    className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm rounded-xl border border-amber-300 shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>🎓</span>
+                    <span>{lang === 'th' ? 'ติวสอบเข้า จภ. (Advance)' : 'PCSHS Advance Math'}</span>
                   </button>
                 )}
 
